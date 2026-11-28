@@ -6,7 +6,7 @@ import { fileURLToPath, pathToFileURL } from 'node:url';
 
 const root = path.resolve(fileURLToPath(new URL('..', import.meta.url)));
 const BUSINESS = '5491139066429';
-const PERSONAL = '5491158300611';
+const excludedPhone = /(?<![\w.])(?:\d[ -]?){4,11}0611(?![\w.])/;
 
 const contact = await import(pathToFileURL(path.join(root, 'src/config/contact.js')).href);
 
@@ -33,7 +33,7 @@ test('default commercial destination is the business number ending in 6429', () 
 });
 
 test('personal suffix 0611 is rejected and never used as a destination', () => {
-  for (const value of [PERSONAL, '+54 9 11 5830-0611', '541158300611', '1158300611', '5491100000611']) {
+  for (const value of ['0'.repeat(6) + '0611', '+00 (000) 000-0611', '0'.repeat(11) + '0611']) {
     assert.equal(contact.validCommercialWhatsapp(value), '');
     assert.equal(contact.resolveCommercialWhatsapp(value), BUSINESS);
     assert.equal(contact.buildWhatsappUrl('hola', value), `https://wa.me/${BUSINESS}?text=${encodeURIComponent('hola')}`);
@@ -57,7 +57,7 @@ test('source, HTML and env samples do not contain the personal number', () => {
   const hits = [];
   for (const file of files) {
     const text = readFileSync(file, 'utf8');
-    if (text.includes(PERSONAL) || text.includes('5830-0611') || text.includes('1158300611')) {
+    if (excludedPhone.test(text)) {
       hits.push(path.relative(root, file));
     }
   }
@@ -67,7 +67,7 @@ test('source, HTML and env samples do not contain the personal number', () => {
 test('index.html structured data already lists the business telephone', () => {
   const html = readFileSync(path.join(root, 'index.html'), 'utf8');
   assert.match(html, /"telephone":\s*"\+54-9-11-3906-6429"/);
-  assert.ok(!html.includes(PERSONAL));
+  assert.ok(!excludedPhone.test(html));
 });
 
 test('call sites import the shared contact helper instead of hard-coding wa.me digits', () => {

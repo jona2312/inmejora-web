@@ -9,7 +9,7 @@ import { fileURLToPath } from 'node:url';
 const root = path.resolve(fileURLToPath(new URL('..', import.meta.url)));
 const vite = path.join(root, 'node_modules/vite/bin/vite.js');
 const BUSINESS = '5491139066429';
-const PERSONAL = '5491158300611';
+const excludedPhone = /(?<![\w.])(?:\d[ -]?){4,11}0611(?![\w.])/;
 
 function bundleOf(dir) {
   const assets = path.join(dir, 'assets');
@@ -40,9 +40,7 @@ test('production build embeds 6429 and excludes the personal number', (t) => {
     const bundle = bundleOf(out);
     assert.ok(bundle.includes(BUSINESS), 'business number must appear in the production bundle');
     assert.ok(bundle.includes('wa.me/'), 'wa.me links must be present');
-    assert.ok(!bundle.includes(`wa.me/${PERSONAL}`), 'wa.me must not target the personal number');
-    assert.ok(!bundle.includes(PERSONAL), 'personal number must not appear in the production bundle');
-    assert.ok(!bundle.includes('5830-0611'), 'personal display form must not appear in the production bundle');
+    assert.ok(!excludedPhone.test(bundle), 'no full phone with the excluded suffix in the bundle');
   } finally {
     rmSync(out, { recursive: true, force: true });
   }

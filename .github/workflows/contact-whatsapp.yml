@@ -3,7 +3,63 @@ name: Contact WhatsApp
 on:
   push:
     branches: [main, fix/commercial-whatsapp-6429]
+    paths:
+      - .env.example
+      - .github/workflows/contact-whatsapp.yml
+      - Dockerfile
+      - index.html
+      - package-lock.json
+      - package.json
+      - src/components/AIAssistantModal.jsx
+      - src/components/AIAssistantPath.jsx
+      - src/components/ContactModal.jsx
+      - src/components/Contacto.jsx
+      - src/components/Footer.jsx
+      - src/components/ManualQuoterPath.jsx
+      - src/components/RegistrationSection.jsx
+      - src/components/ServiceModal.jsx
+      - src/components/WhatsAppButton.jsx
+      - src/components/catalog/ProductDetailModal.jsx
+      - src/components/checkout/ErrorModal.jsx
+      - src/components/renders/ComingSoonBanner.jsx
+      - src/config/contact.js
+      - src/hooks/useChatLogic.js
+      - src/hooks/useLeadRegistration.js
+      - src/pages/ContactoPage.jsx
+      - src/utils/presupuestoApi.js
+      - src/utils/whatsappUtils.js
+      - tests/contact-whatsapp-build.test.mjs
+      - tests/contact-whatsapp.test.mjs
+      - vite.config.js
   pull_request:
+    paths:
+      - .env.example
+      - .github/workflows/contact-whatsapp.yml
+      - Dockerfile
+      - index.html
+      - package-lock.json
+      - package.json
+      - src/components/AIAssistantModal.jsx
+      - src/components/AIAssistantPath.jsx
+      - src/components/ContactModal.jsx
+      - src/components/Contacto.jsx
+      - src/components/Footer.jsx
+      - src/components/ManualQuoterPath.jsx
+      - src/components/RegistrationSection.jsx
+      - src/components/ServiceModal.jsx
+      - src/components/WhatsAppButton.jsx
+      - src/components/catalog/ProductDetailModal.jsx
+      - src/components/checkout/ErrorModal.jsx
+      - src/components/renders/ComingSoonBanner.jsx
+      - src/config/contact.js
+      - src/hooks/useChatLogic.js
+      - src/hooks/useLeadRegistration.js
+      - src/pages/ContactoPage.jsx
+      - src/utils/presupuestoApi.js
+      - src/utils/whatsappUtils.js
+      - tests/contact-whatsapp-build.test.mjs
+      - tests/contact-whatsapp.test.mjs
+      - vite.config.js
 
 jobs:
   test:
