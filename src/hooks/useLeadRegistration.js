@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import axios from 'axios';
+import { buildWhatsappUrl } from '@/config/contact';
 
 export const useLeadRegistration = () => {
   const [loading, setLoading] = useState(false);
@@ -28,7 +29,7 @@ export const useLeadRegistration = () => {
       setSuccess(true);
       
       // Attempt to open WhatsApp immediately
-      const whatsappLink = `https://wa.me/5491158300611?text=Hola,%20soy%20${encodeURIComponent(name)}`;
+      const whatsappLink = buildWhatsappUrl(`Hola, soy ${name}`);
       
       try {
         window.open(whatsappLink, '_blank');

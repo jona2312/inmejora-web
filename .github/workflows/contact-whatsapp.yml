@@ -1,0 +1,24 @@
+name: Contact WhatsApp
+
+on:
+  push:
+    branches: [main, fix/commercial-whatsapp-6429]
+  pull_request:
+
+jobs:
+  test:
+    name: source + production bundle
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Source tests (no install)
+        run: node --test tests/contact-whatsapp.test.mjs
+      - name: Install (matches production Dockerfile)
+        run: npm install --legacy-peer-deps
+      - name: Production build destination test
+        run: node --test tests/contact-whatsapp-build.test.mjs
+        env:
+          VITE_COMMERCIAL_WHATSAPP: "5491139066429"

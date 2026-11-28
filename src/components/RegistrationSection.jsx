@@ -5,6 +5,7 @@ import { Loader2, CheckCircle2, MessageCircle, Home, X } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { useToast } from '@/components/ui/use-toast';
 import { useWebhookMessage } from '@/hooks/useWebhookMessage';
+import { resolveCommercialWhatsapp } from '@/config/contact';
 
 const RegistrationSection = () => {
   const { toast } = useToast();
@@ -19,7 +20,7 @@ const RegistrationSection = () => {
     newsletter_opt_in: true
   });
 
-  const COMPANY_WHATSAPP_NUMBER = '5491158300611';
+  const COMPANY_WHATSAPP_NUMBER = resolveCommercialWhatsapp();
 
   const handleChange = (e) => {
     const value = e.target.type === 'checkbox' ? e.target.checked : e.target.value;
