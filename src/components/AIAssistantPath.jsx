@@ -5,6 +5,7 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { calculateServiceTotal } from '@/utils/CalculationEngine';
 import { logQuotationUsage } from '@/utils/UsageLogger';
+import { buildWhatsappUrl } from '@/config/contact';
 
 const AIAssistantPath = ({ 
   services, 
@@ -192,10 +193,10 @@ const AIAssistantPath = ({
     const detalle = quotedServices
       .map(q => `• ${q.service.servicio}: ${q.m2} m²`)
       .join('\n');
-    const mensaje = encodeURIComponent(
+    const mensaje = (
       `Hola INMEJORA, quiero una cotización personalizada.\nZona: ${selectedZone}\nTrabajos:\n${detalle}\n¿Me contactan para coordinar?`
     );
-    window.open(`https://wa.me/5491158300611?text=${mensaje}`, '_blank');
+    window.open(buildWhatsappUrl(mensaje), '_blank');
   };
 
   const groupedServices = services.reduce((acc, service) => {

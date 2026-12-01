@@ -3,6 +3,7 @@ import { motion, AnimatePresence } from 'framer-motion';
 import { X, MessageCircle, Image as ImageIcon, Tag, UserPlus } from 'lucide-react';
 import { useNavigate, useLocation } from 'react-router-dom';
 import { Button } from '@/components/ui/button';
+import { buildWhatsappUrl } from '@/config/contact';
 
 const AIAssistantModal = ({ isOpen, onClose }) => {
   const navigate = useNavigate();
@@ -15,7 +16,7 @@ const AIAssistantModal = ({ isOpen, onClose }) => {
       description: 'Atención directa por WhatsApp mientras preparamos el asistente.',
       icon: <MessageCircle className="w-8 h-8 text-[#25D366]" />,
       actionType: 'whatsapp',
-      target: 'https://wa.me/5491158300611',
+      target: buildWhatsappUrl(),
       hoverBorder: 'hover:border-[#25D366]',
       hoverBg: 'group-hover:bg-[#25D366]/5'
     },

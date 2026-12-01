@@ -1,4 +1,5 @@
 import { supabase } from '@/lib/customSupabaseClient';
+import { buildWhatsappUrl } from '@/config/contact';
 
 const RATE_LIMIT_KEY = 'inmejora_presupuestos_rate_limit';
 const MAX_REQUESTS_PER_HOUR = 5;
@@ -64,8 +65,7 @@ export const uploadPresupuestoPhoto = async (file) => {
 
 export const generateWhatsAppLink = (data) => {
   const message = `🎯 NUEVO PRESUPUESTO\nNombre: ${data.nombre}\nTeléfono: ${data.telefono}\nTipo: ${data.tipo_proyecto}\nMetraje: ${data.metraje}m²\nDescripción: ${data.descripcion}`;
-  const encodedMessage = encodeURIComponent(message);
-  return `https://wa.me/5491158300611?text=${encodedMessage}`;
+  return buildWhatsappUrl(message);
 };
 
 export const submitPresupuesto = async (formData, photoFile) => {

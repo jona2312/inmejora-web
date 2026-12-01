@@ -1,11 +1,10 @@
 import React from 'react';
 import { motion } from 'framer-motion';
 import { MessageCircle as MessageCircleMore } from 'lucide-react';
+import { buildWhatsappUrl } from '@/config/contact';
 
 const WhatsAppButton = () => {
-  const phoneNumber = '5491158300611';
-  const prefilledMessage = encodeURIComponent('Hola, me interesa conocer más sobre los servicios de INMEJORA de reformas y diseño con IA.');
-  const whatsappLink = `https://wa.me/${phoneNumber}?text=${prefilledMessage}`;
+  const whatsappLink = buildWhatsappUrl('Hola, me interesa conocer más sobre los servicios de INMEJORA de reformas y diseño con IA.');
 
   return (
     <motion.a

@@ -6,6 +6,7 @@ import { Checkbox } from '@/components/ui/checkbox';
 import { Input } from '@/components/ui/input';
 import { calculateGrandTotal, formatCurrency } from '@/utils/CalculationEngine';
 import { logQuotationUsage } from '@/utils/UsageLogger';
+import { buildWhatsappUrl } from '@/config/contact';
 
 const ManualQuoterPath = ({ 
   services, 
@@ -129,10 +130,10 @@ const ManualQuoterPath = ({
     const detalle = Object.values(selectedServices)
       .map(s => `• ${s.data.servicio}: ${s.m2} ${s.data.unidad || 'm²'}`)
       .join('\n');
-    const mensaje = encodeURIComponent(
+    const mensaje = (
       `Hola INMEJORA, quiero una cotización personalizada.\nZona: ${selectedZone}\nTrabajos:\n${detalle}\n¿Me contactan para coordinar?`
     );
-    window.open(`https://wa.me/5491158300611?text=${mensaje}`, '_blank');
+    window.open(buildWhatsappUrl(mensaje), '_blank');
   };
 
   return (
