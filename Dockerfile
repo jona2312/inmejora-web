@@ -13,7 +13,7 @@ COPY package*.json ./
 
 # Cache-bust arg — increment to force fresh npm install
 ARG CACHEBUST=3
-RUN NODE_ENV=development npm install --production=false --legacy-peer-deps
+RUN NODE_ENV=development npm ci --include=dev --legacy-peer-deps
 COPY . .
 RUN ./node_modules/.bin/vite build
 
