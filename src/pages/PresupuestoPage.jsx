@@ -151,6 +151,11 @@ const PresupuestoPage = () => {
 
       const result = await submitPresupuesto(submissionData, photo);
       
+      if (!result.photoSaved) {
+        setErrorMessage('Tu pedido quedó guardado. La foto sigue pendiente. Reintentá con los mismos datos y la misma foto.');
+        setShowErrorModal(true);
+        return;
+      }
       trackSubmission(submissionData);
       setSuccessData(result);
       

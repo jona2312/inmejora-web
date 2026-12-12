@@ -1,5 +1,3 @@
-import { supabase } from '@/lib/customSupabaseClient';
-
 const RATE_LIMIT_KEY = 'inmejora_presupuestos_rate_limit';
 const MAX_REQUESTS_PER_HOUR = 5;
 
@@ -27,96 +25,54 @@ const checkRateLimit = () => {
   }
 };
 
-const checkDuplicate = async (telefono, descripcion) => {
-  const oneHourAgo = new Date(Date.now() - 3600000).toISOString();
-  
-  const { data, error } = await supabase
-    .from('presupuestos_publicos')
-    .select('id')
-    .eq('telefono', telefono)
-    .eq('descripcion', descripcion)
-    .gte('created_at', oneHourAgo)
-    .limit(1);
-
-  if (error) throw error;
-  return data && data.length > 0;
-};
-
-export const uploadPresupuestoPhoto = async (file) => {
-  if (!file) return null;
-
-  const fileExt = file.name.split('.').pop();
-  const fileName = `${Date.now()}_${Math.random().toString(36).substring(2, 9)}.${fileExt}`;
-  const filePath = `solicitudes/${fileName}`;
-
-  const { error: uploadError } = await supabase.storage
-    .from('presupuestos-fotos')
-    .upload(filePath, file);
-
-  if (uploadError) throw uploadError;
-
-  const { data: { publicUrl } } = supabase.storage
-    .from('presupuestos-fotos')
-    .getPublicUrl(filePath);
-
-  return publicUrl;
-};
-
 export const generateWhatsAppLink = (data) => {
   const message = `🎯 NUEVO PRESUPUESTO\nNombre: ${data.nombre}\nTeléfono: ${data.telefono}\nTipo: ${data.tipo_proyecto}\nMetraje: ${data.metraje}m²\nDescripción: ${data.descripcion}`;
   const encodedMessage = encodeURIComponent(message);
   return `https://wa.me/5491158300611?text=${encodedMessage}`;
 };
 
+const RECEIPT = 'inmejora_quote_pending_v1';
+let pending;
+
+async function encodePhoto(file) {
+  if (!file) return null;
+  if (!['image/png', 'image/jpeg', 'image/webp'].includes(file.type) || !file.size || file.size > 5 * 1024 * 1024)
+    throw new Error('Elegí una foto JPG, PNG o WebP de hasta 5 MB.');
+  const bytes = new Uint8Array(await file.arrayBuffer());
+  let binary = '';
+  for (let i = 0; i < bytes.length; i += 16384) binary += String.fromCharCode(...bytes.subarray(i, i + 16384));
+  return {type: file.type, base64: btoa(binary)};
+}
+
 export const submitPresupuesto = async (formData, photoFile) => {
-  // Rate limiting
-  const rateLimit = checkRateLimit();
-  if (!rateLimit.allowed) {
-    throw new Error(rateLimit.error);
+  if (formData.website) throw new Error('Solicitud inválida');
+  const {nombre, telefono, tipo_proyecto, metraje, descripcion} = formData;
+  const form = {nombre, telefono, tipo_proyecto, metraje, descripcion};
+  const photo = await encodePhoto(photoFile);
+  const digest = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(JSON.stringify([form, photo])));
+  const fingerprint = Array.from(new Uint8Array(digest), n => n.toString(16).padStart(2, '0')).join('');
+  try { pending = JSON.parse(sessionStorage.getItem(RECEIPT)) ?? pending; } catch { /* Memory covers this page. */ }
+  if (pending?.fingerprint !== fingerprint || typeof pending?.key !== 'string') {
+    const rate = checkRateLimit();
+    if (!rate.allowed) throw new Error(rate.error);
+    pending = {fingerprint, key:crypto.randomUUID()};
+    try { sessionStorage.setItem(RECEIPT, JSON.stringify(pending)); } catch { /* Never store contact or photo bytes. */ }
   }
-
-  // Honeypot check
-  if (formData.website) {
-    throw new Error('Solicitud inválida');
+  const requestKey = pending.key;
+  const res = await fetch('/api/public/presupuestos', {
+    method:'POST', credentials:'omit', redirect:'error', cache:'no-store',
+    headers:{'Content-Type':'application/json'},
+    body:JSON.stringify({requestKey,form,photo})
+  });
+  if (!res.ok) throw new Error(res.status === 429 ? 'Se alcanzó el límite. Intentá más tarde.' : 'No pudimos confirmar el guardado. Reintentá con los mismos datos.');
+  const receipt = await res.json();
+  if (typeof receipt.id !== 'string' || !receipt.id || typeof receipt.photoSaved !== 'boolean')
+    throw new Error('No pudimos verificar el recibo del pedido.');
+  if (receipt.photoSaved && pending?.key === requestKey) {
+    pending = undefined;
+    try {
+      if (JSON.parse(sessionStorage.getItem(RECEIPT))?.key === requestKey) sessionStorage.removeItem(RECEIPT);
+    } catch { /* Volatile storage can be unavailable. */ }
   }
-
-  // Check duplicates
-  const isDuplicate = await checkDuplicate(formData.telefono, formData.descripcion);
-  if (isDuplicate) {
-    throw new Error('Ya enviaste un presupuesto similar recientemente.');
-  }
-
-  let fotoUrl = null;
-  if (photoFile) {
-    fotoUrl = await uploadPresupuestoPhoto(photoFile);
-  }
-
-  const payload = {
-    nombre: formData.nombre,
-    telefono: formData.telefono,
-    tipo_proyecto: formData.tipo_proyecto,
-    metraje: formData.metraje,
-    descripcion: formData.descripcion,
-    foto_url: fotoUrl
-  };
-
-  const { data, error } = await supabase
-    .from('presupuestos_publicos')
-    .insert([payload])
-    .select('id')
-    .single();
-
-  if (error) {
-    console.error('Error inserting:', error);
-    throw new Error('Hubo un problema al guardar tu solicitud. Intentalo nuevamente.');
-  }
-
-  const whatsappLink = generateWhatsAppLink(payload);
-
-  return {
-    success: true,
-    id: data.id,
-    whatsappLink,
-    payload
-  };
+  return {success:true,id:receipt.id,photoSaved:receipt.photoSaved,payload:form,whatsappLink:generateWhatsAppLink(form)};
 };
