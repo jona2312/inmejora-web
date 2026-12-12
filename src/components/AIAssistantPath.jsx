@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useRef } from 'react';
+import { whatsappUrl } from '@/lib/whatsapp';
 import { motion } from 'framer-motion';
 import { Send, Sparkles, Plus } from 'lucide-react';
 import { Button } from '@/components/ui/button';
@@ -192,10 +193,9 @@ const AIAssistantPath = ({
     const detalle = quotedServices
       .map(q => `• ${q.service.servicio}: ${q.m2} m²`)
       .join('\n');
-    const mensaje = encodeURIComponent(
-      `Hola INMEJORA, quiero una cotización personalizada.\nZona: ${selectedZone}\nTrabajos:\n${detalle}\n¿Me contactan para coordinar?`
-    );
-    window.open(`https://wa.me/5491158300611?text=${mensaje}`, '_blank');
+    const mensaje =
+      `Hola INMEJORA, quiero una cotización personalizada.\nZona: ${selectedZone}\nTrabajos:\n${detalle}\n¿Me contactan para coordinar?`;
+    window.open(whatsappUrl(mensaje, 'Cotizador con asistente'), '_blank');
   };
 
   const groupedServices = services.reduce((acc, service) => {

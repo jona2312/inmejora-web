@@ -1,4 +1,5 @@
 import { useState, useEffect, useRef } from 'react';
+import { whatsappUrl } from '@/lib/whatsapp';
 import { useChat, CHAT_CONFIG } from '@/contexts/ChatContext';
 
 const INTENT_RESPONSES = {
@@ -120,8 +121,8 @@ export const useChatLogic = () => {
     if (endpoint === '/api/chat/register') {
       const { name, email, phone, session_id } = payload;
       
-      const whatsappText = encodeURIComponent(`Hola, soy ${name}. Acabo de registrarme en el chat de INMEJORA y quiero continuar mi consulta.`);
-      const whatsappLink = `https://wa.me/5491158300611?text=${whatsappText}`;
+      const whatsappText = `Hola, soy ${name}. Acabo de registrarme en el chat de INMEJORA y quiero continuar mi consulta.`;
+      const whatsappLink = whatsappUrl(whatsappText, 'Chat de la web');
 
       return {
         success: true,

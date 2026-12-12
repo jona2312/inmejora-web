@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from 'react';
+import { whatsappUrl } from '@/lib/whatsapp';
 import { motion, AnimatePresence } from 'framer-motion';
 import { ChevronDown, ChevronRight, Lock, FileText } from 'lucide-react';
 import { Button } from '@/components/ui/button';
@@ -129,10 +130,9 @@ const ManualQuoterPath = ({
     const detalle = Object.values(selectedServices)
       .map(s => `• ${s.data.servicio}: ${s.m2} ${s.data.unidad || 'm²'}`)
       .join('\n');
-    const mensaje = encodeURIComponent(
-      `Hola INMEJORA, quiero una cotización personalizada.\nZona: ${selectedZone}\nTrabajos:\n${detalle}\n¿Me contactan para coordinar?`
-    );
-    window.open(`https://wa.me/5491158300611?text=${mensaje}`, '_blank');
+    const mensaje =
+      `Hola INMEJORA, quiero una cotización personalizada.\nZona: ${selectedZone}\nTrabajos:\n${detalle}\n¿Me contactan para coordinar?`;
+    window.open(whatsappUrl(mensaje, 'Cotizador manual'), '_blank');
   };
 
   return (

@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from 'react';
+import { whatsappUrl } from '@/lib/whatsapp';
 import { useNavigate } from 'react-router-dom';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Loader2, CheckCircle2, MessageCircle, Home, X } from 'lucide-react';
@@ -19,7 +20,6 @@ const RegistrationSection = () => {
     newsletter_opt_in: true
   });
 
-  const COMPANY_WHATSAPP_NUMBER = '5491158300611';
 
   const handleChange = (e) => {
     const value = e.target.type === 'checkbox' ? e.target.checked : e.target.value;
@@ -213,7 +213,7 @@ const RegistrationSection = () => {
 
                 <div className="flex flex-col gap-3 w-full">
                   <a 
-                    href={`https://wa.me/${COMPANY_WHATSAPP_NUMBER}`} 
+                    href={whatsappUrl(undefined, 'Registro')} 
                     target="_blank" 
                     rel="noopener noreferrer"
                     onClick={handleCloseModal}

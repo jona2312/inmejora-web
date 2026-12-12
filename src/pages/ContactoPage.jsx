@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { WHATSAPP_DISPLAY } from '@/lib/whatsapp';
 import { Helmet } from 'react-helmet';
 import Header from '@/components/Header';
 import Footer from '@/components/Footer';
@@ -61,7 +62,7 @@ const ContactoPage = () => {
                 </div>
                 <div>
                   <h3 className="font-medium text-lg">Teléfono / WhatsApp</h3>
-                  <p className="text-gray-400">+54 9 11 5830-0611</p>
+                  <p className="text-gray-400">{WHATSAPP_DISPLAY}</p>
                 </div>
               </div>
 

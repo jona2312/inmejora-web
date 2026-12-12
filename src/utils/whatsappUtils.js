@@ -1,3 +1,5 @@
+import { whatsappUrl } from '@/lib/whatsapp';
+
 export const handleMiProyecto = () => {
-  window.open('https://wa.me/5491158300611?text=Hola!%20Me%20interesa%20el%20plan%20Mi%20Proyecto%20de%20INMEJORA.', '_blank');
+  window.open(whatsappUrl('Hola! Me interesa el plan Mi Proyecto de INMEJORA.', 'Plan Mi Proyecto'), '_blank');
 };

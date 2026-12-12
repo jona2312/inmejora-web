@@ -4,10 +4,13 @@ WORKDIR /app
 # Accept build args from Coolify (marked as "Available at Buildtime")
 ARG VITE_SUPABASE_URL
 ARG VITE_SUPABASE_ANON_KEY
+# Optional: WhatsApp number for every contact link (digits only). Empty = default in src/lib/whatsapp.js
+ARG VITE_WHATSAPP_NUMBER
 
 # Convert ARGs to ENV so Vite can read them via process.env during build
 ENV VITE_SUPABASE_URL=$VITE_SUPABASE_URL
 ENV VITE_SUPABASE_ANON_KEY=$VITE_SUPABASE_ANON_KEY
+ENV VITE_WHATSAPP_NUMBER=$VITE_WHATSAPP_NUMBER
 
 COPY package*.json ./
 

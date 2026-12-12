@@ -1,4 +1,5 @@
 import React from 'react';
+import { whatsappLinkProps, WHATSAPP_DISPLAY, WHATSAPP_TEL_HREF } from '@/lib/whatsapp';
 import { Link } from 'react-router-dom';
 import { motion } from 'framer-motion';
 import { Instagram, Mail, Phone } from 'lucide-react'; // Facebook oculto: perfil sin confirmar
@@ -76,10 +77,10 @@ const Footer = () => {
               <a href="mailto:hola@inmejora.com" className="text-gray-400 hover:text-[#d4af37] transition-colors duration-300 flex items-center gap-2">
                 <Mail className="w-4 h-4" /> hola@inmejora.com
               </a>
-              <a href="tel:+5491158300611" className="text-gray-400 hover:text-[#d4af37] transition-colors duration-300 flex items-center gap-2">
-                <Phone className="w-4 h-4" /> +54 9 11 5830-0611
+              <a href={WHATSAPP_TEL_HREF} className="text-gray-400 hover:text-[#d4af37] transition-colors duration-300 flex items-center gap-2">
+                <Phone className="w-4 h-4" /> {WHATSAPP_DISPLAY}
               </a>
-              <a href="https://wa.me/5491158300611" target="_blank" rel="noopener noreferrer" className="text-gray-400 hover:text-[#d4af37] transition-colors duration-300 flex items-center gap-2 text-sm">
+              <a {...whatsappLinkProps(undefined, 'Pie de página')} target="_blank" rel="noopener noreferrer" className="text-gray-400 hover:text-[#d4af37] transition-colors duration-300 flex items-center gap-2 text-sm">
                 WhatsApp
               </a>
             </nav>

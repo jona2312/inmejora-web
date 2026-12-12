@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { whatsappUrl } from '@/lib/whatsapp';
 import { motion } from 'framer-motion';
 import { Rocket, Check, MessageCircle, Sparkles } from 'lucide-react';
 import { Button } from '@/components/ui/button';
@@ -15,8 +16,8 @@ const ComingSoonBanner = () => {
   const [isHovered, setIsHovered] = useState(false);
 
   const handleCTA = () => {
-    const message = encodeURIComponent('Hola! Me interesa el acceso anticipado al Self-Service de Renders 🚀');
-    window.open(`https://wa.me/5491158300611?text=${message}`, '_blank');
+    const message = 'Hola! Me interesa el acceso anticipado al Self-Service de Renders 🚀';
+    window.open(whatsappUrl(message, 'Renders: acceso anticipado'), '_blank');
   };
 
   return (
