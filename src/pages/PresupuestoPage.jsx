@@ -10,7 +10,7 @@ import { Textarea } from '@/components/ui/textarea';
 import { Label } from '@/components/ui/label';
 import { useToast } from '@/components/ui/use-toast';
 import { presupuestoSchema, validateFile } from '@/schemas/presupuestoSchema';
-import { submitPresupuesto } from '@/utils/presupuestoApi';
+import { submitPresupuesto, recoverPresupuesto, resumePresupuesto, clearPresupuesto } from '@/utils/presupuestoApi';
 import PresupuestoSuccessModal from '@/components/PresupuestoSuccessModal';
 import PresupuestoErrorModal from '@/components/PresupuestoErrorModal';
 import { usePresupuestoAnalytics } from '@/hooks/usePresupuestoAnalytics';
@@ -23,7 +23,7 @@ const TIPOS_PROYECTO = [
 ];
 
 const PresupuestoPage = () => {
-  const { trackView, trackSubmission } = usePresupuestoAnalytics();
+  const { trackView } = usePresupuestoAnalytics();
   const fileInputRef = useRef(null);
   const { toast } = useToast();
 
@@ -44,13 +44,39 @@ const PresupuestoPage = () => {
   const [successData, setSuccessData] = useState(null);
   const [showErrorModal, setShowErrorModal] = useState(false);
   const [errorMessage, setErrorMessage] = useState('');
+  const [savedIntent, setSavedIntent] = useState(null);
+  const [recovering, setRecovering] = useState(true);
+  const [recoveryError, setRecoveryError] = useState('');
+  const submissionLock = useRef(false);
+  const canCorrect = savedIntent?.rejected === true && !savedIntent.response;
+  const editingLocked = Boolean(savedIntent && !canCorrect) || isSubmitting || recovering || Boolean(recoveryError);
+
+  const loadPending = async () => {
+    setRecovering(true);
+    try {
+      const intent = await recoverPresupuesto();
+      setSavedIntent(intent);
+      if (intent) { setFormData({...intent.form, website: ''}); setPhoto(intent.photo); }
+      setRecoveryError('');
+    } catch (error) { setRecoveryError(error.message); }
+    finally { setRecovering(false); }
+  };
 
   useEffect(() => {
     trackView();
     window.scrollTo(0, 0);
+    loadPending();
   }, []);
 
+  useEffect(() => {
+    if (!photo || !validateFile(photo).valid) { setPhotoPreview(''); return; }
+    const url = URL.createObjectURL(photo);
+    setPhotoPreview(url);
+    return () => URL.revokeObjectURL(url);
+  }, [photo]);
+
   const handleChange = (e) => {
+    if (editingLocked) return;
     const { name, value } = e.target;
     
     // Auto-format phone (basic)
@@ -68,6 +94,7 @@ const PresupuestoPage = () => {
   };
 
   const handleSelectTipo = (tipo) => {
+    if (editingLocked) return;
     setFormData(prev => ({ ...prev, tipo_proyecto: tipo }));
     if (errors.tipo_proyecto) {
       setErrors(prev => ({ ...prev, tipo_proyecto: null }));
@@ -75,11 +102,14 @@ const PresupuestoPage = () => {
   };
 
   const handleFileChange = (e) => {
+    if (editingLocked) return;
     const file = e.target.files[0];
     if (!file) return;
 
     const validation = validateFile(file);
+    setPhoto(file);
     if (!validation.valid) {
+      setErrors(prev => ({...prev, photo: validation.error}));
       toast({
         variant: "destructive",
         title: "Error en archivo",
@@ -88,16 +118,13 @@ const PresupuestoPage = () => {
       return;
     }
 
-    setPhoto(file);
-    const reader = new FileReader();
-    reader.onloadend = () => {
-      setPhotoPreview(reader.result);
-    };
-    reader.readAsDataURL(file);
+    setErrors(prev => ({...prev, photo: null}));
   };
 
   const removePhoto = () => {
+    if (editingLocked) return;
     setPhoto(null);
+    setErrors(prev => ({...prev, photo: null}));
     setPhotoPreview('');
     if (fileInputRef.current) {
       fileInputRef.current.value = '';
@@ -114,9 +141,9 @@ const PresupuestoPage = () => {
       setErrors({});
       return true;
     } catch (error) {
-      if (error.errors) {
+      if (error.issues) {
         const formattedErrors = {};
-        error.errors.forEach(err => {
+        error.issues.forEach(err => {
           formattedErrors[err.path[0]] = err.message;
         });
         setErrors(formattedErrors);
@@ -127,8 +154,13 @@ const PresupuestoPage = () => {
 
   const handleSubmit = async (e) => {
     e.preventDefault();
+    if (submissionLock.current || recovering || recoveryError) return;
+    if (photo && (!validateFile(photo).valid || !photo.size)) {
+      setErrors(prev => ({...prev, photo: 'Elegí una foto JPG, PNG o WebP de hasta 5 MB o enviá sólo los datos.'}));
+      return;
+    }
     
-    if (!validateForm()) {
+    if ((!savedIntent || canCorrect) && !validateForm()) {
         const firstErrorKey = Object.keys(errors)[0];
         if (firstErrorKey) {
             toast({
@@ -140,6 +172,7 @@ const PresupuestoPage = () => {
         return;
     }
 
+    submissionLock.current = true;
     setIsSubmitting(true);
 
     try {
@@ -149,33 +182,33 @@ const PresupuestoPage = () => {
           metraje: Number(formData.metraje)
       };
 
-      const result = await submitPresupuesto(submissionData, photo);
+      const result = savedIntent && !canCorrect ? await resumePresupuesto() : await submitPresupuesto(submissionData, photo);
+      setSavedIntent(await recoverPresupuesto());
       
-      if (!result.photoSaved) {
-        setErrorMessage('Tu pedido quedó guardado. La foto sigue pendiente. Reintentá con los mismos datos y la misma foto.');
-        setShowErrorModal(true);
-        return;
-      }
-      trackSubmission(submissionData);
       setSuccessData(result);
-      
-      // Reset form
-      setFormData({
-        nombre: '',
-        telefono: '',
-        tipo_proyecto: '',
-        metraje: '',
-        descripcion: '',
-        website: ''
-      });
-      removePhoto();
       
     } catch (err) {
       setErrorMessage(err.message || 'Error inesperado al enviar el presupuesto.');
       setShowErrorModal(true);
     } finally {
+      await loadPending();
       setIsSubmitting(false);
+      submissionLock.current = false;
     }
+  };
+
+  const startAnother = async () => {
+    if (submissionLock.current || !savedIntent) return;
+    submissionLock.current = true;
+    setIsSubmitting(true);
+    try {
+      await clearPresupuesto(savedIntent.requestKey);
+      setSavedIntent(null); setSuccessData(null); setPhoto(null);
+      setFormData({nombre: '', telefono: '', tipo_proyecto: '', metraje: '', descripcion: '', website: ''});
+      setErrors({});
+      if (fileInputRef.current) fileInputRef.current.value = '';
+    } catch (error) { setErrorMessage(error.message); setShowErrorModal(true); }
+    finally { submissionLock.current = false; setIsSubmitting(false); }
   };
 
   return (
@@ -218,6 +251,23 @@ const PresupuestoPage = () => {
             className="bg-[#141414] border border-gray-800 rounded-2xl p-6 md:p-8 shadow-xl"
           >
             <form onSubmit={handleSubmit} className="space-y-6">
+              {recovering && <p role="status">Recuperando la solicitud guardada…</p>}
+              {recoveryError && <div role="alert" className="space-y-2 text-amber-200">
+                <p>{recoveryError}</p>
+                <Button type="button" onClick={loadPending} disabled={recovering}>Reintentar recuperación</Button>
+              </div>}
+              {savedIntent && <section aria-label="Comprobante de solicitud" className="space-y-2 border border-gray-700 rounded-xl p-4 break-words">
+                <h2 className="font-bold">{savedIntent.response ? 'Último comprobante guardado' : canCorrect ? 'Solicitud rechazada: corregí los datos' : 'Solicitud pendiente de confirmar'}</h2>
+                {savedIntent.response ? <>
+                  <p>Solicitud recibida: <span className="font-mono">{savedIntent.response.id}</span></p>
+                  <p>Comprobante: <span className="font-mono text-xs">{savedIntent.response.receipt.requestId}</span></p>
+                  <p>Fecha de recepción: <time dateTime={savedIntent.response.receipt.receivedAt}>{savedIntent.response.receipt.receivedAt}</time></p>
+                  <p>{savedIntent.response.receipt.photoStatus === 'stored' ? 'Foto guardada.' : savedIntent.response.receipt.photoStatus === 'pending' ? 'Foto pendiente. Reintentá para completar la misma solicitud.' : 'Solicitud enviada sin foto.'}</p>
+                </> : <p>{canCorrect ? 'El servidor rechazó los datos. Podés corregirlos y reenviar esta misma solicitud; conservamos la foto.' : 'Los datos y la foto están guardados en este navegador. Consultá su estado para continuar con la misma solicitud.'}</p>}
+                {savedIntent.response && savedIntent.response.receipt.photoStatus !== 'pending' &&
+                  <Button type="button" onClick={startAnother} disabled={isSubmitting}>Borrar copia local e iniciar otra solicitud</Button>}
+              </section>}
+              <fieldset disabled={editingLocked} className="space-y-6">
               
               {/* Honeypot */}
               <input 
@@ -333,10 +383,14 @@ const PresupuestoPage = () => {
               {/* Foto Upload */}
               <div className="space-y-2 pt-2">
                 <Label className="text-gray-300">Foto del estado actual (Opcional)</Label>
+                {errors.photo && <div role="alert" className="text-amber-200 space-y-2">
+                  <p>{errors.photo}</p>
+                  <Button type="button" onClick={removePhoto}>Quitar foto y enviar sólo los datos</Button>
+                </div>}
                 
                 {!photoPreview ? (
                   <div 
-                    onClick={() => fileInputRef.current?.click()}
+                    onClick={() => { if (!editingLocked) fileInputRef.current?.click(); }}
                     className="border-2 border-dashed border-gray-700 hover:border-[#d4af37]/50 rounded-xl p-8 text-center cursor-pointer transition-colors bg-gray-900/30 group"
                   >
                     <Upload className="w-8 h-8 text-gray-500 mx-auto mb-3 group-hover:text-[#d4af37] transition-colors" />
@@ -351,6 +405,7 @@ const PresupuestoPage = () => {
                     <button
                       type="button"
                       onClick={removePhoto}
+                      aria-label="Quitar foto"
                       className="absolute top-2 right-2 bg-black/70 hover:bg-red-500/80 text-white p-2 rounded-full transition-colors"
                     >
                       <X className="w-4 h-4" />
@@ -365,20 +420,24 @@ const PresupuestoPage = () => {
                   className="hidden"
                 />
               </div>
+              </fieldset>
 
               {/* Submit Button */}
               <div className="pt-6 border-t border-gray-800">
                 <Button
                   type="submit"
-                  disabled={isSubmitting}
+                  disabled={isSubmitting || recovering || Boolean(recoveryError)}
                   className="w-full h-14 bg-[#d4af37] hover:bg-[#b5952f] text-black font-bold text-lg rounded-xl transition-all duration-300 shadow-lg shadow-[#d4af37]/20 disabled:opacity-70 disabled:cursor-not-allowed group"
                 >
                   {isSubmitting ? (
                     <><Loader2 className="w-5 h-5 mr-2 animate-spin" /> Enviando...</>
                   ) : (
-                    <>Solicitar Presupuesto <ArrowRight className="w-5 h-5 ml-2 group-hover:translate-x-1 transition-transform" /></>
+                    <>{canCorrect ? 'Corregir y reenviar solicitud' : savedIntent ? 'Consultar y completar mi solicitud' : 'Solicitar Presupuesto'} <ArrowRight className="w-5 h-5 ml-2 group-hover:translate-x-1 transition-transform" /></>
                   )}
                 </Button>
+                <p className="text-center text-xs text-gray-500 mt-4">
+                  Conservamos los datos y la foto en este dispositivo para recuperar un envío interrumpido. Podés borrar la copia local cuando la solicitud esté completa.
+                </p>
                 <p className="text-center text-xs text-gray-500 mt-4">
                   Al enviar este formulario aceptás nuestros Términos y Condiciones.
                 </p>
