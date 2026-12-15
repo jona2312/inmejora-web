@@ -60,6 +60,7 @@ export default function Diagnostico({ demo = false }) {
   const [previousText, setPreviousText] = useState('');
   const [step, setStep] = useState('start');
   const [talk, setTalk] = useState(false);
+  const [listening, setListening] = useState(false);
   const [sound, setSound] = useState(false);
   const [data, setData] = useState(blank);
   const [photos, setPhotos] = useState([]);
@@ -101,10 +102,15 @@ export default function Diagnostico({ demo = false }) {
     setData((prev) => ({ ...prev, ...fields }));
     setError('');
   }
-  const field = (key) => ({ value: data[key], onChange: (e) => update({ [key]: e.target.value }) });
+  const field = (key) => ({
+    readOnly: listening,
+    value: data[key],
+    onChange: (e) => update({ [key]: e.target.value }),
+  });
   const dictate = (key, limit) => (
     <Dictate
       key={step}
+      onActive={setListening}
       onResult={(value) => {
         const next = [data[key].trim(), value.trim()].filter(Boolean).join(' ');
         if (next.length <= limit) update({ [key]: next });
@@ -239,6 +245,12 @@ export default function Diagnostico({ demo = false }) {
             <small>DEMO · SIN ENVÍOS</small>
           </header>
         )}
+        {demo && step === 'start' && (
+          <small className="dx-demo-note">
+            Para dictar, descargá el archivo y abrilo en Chrome o Edge. Si la vista previa bloquea el
+            micrófono, podés cargar un audio.
+          </small>
+        )}
         {index >= 0 && (
           <div className="dx-tools">
             <button
@@ -249,7 +261,7 @@ export default function Diagnostico({ demo = false }) {
             >
               <ArrowLeft /> Atrás
             </button>
-            {talk && !review && <Sound on={sound} toggle={() => setSound(!sound)} />}
+            {talk && !listening && <Sound on={sound} toggle={() => setSound(!sound)} />}
             <small>
               {talk
                 ? { idea: 'Tu idea', scope: 'Detalles', place: 'Zona', review: 'Revisión' }[step]
@@ -277,7 +289,7 @@ export default function Diagnostico({ demo = false }) {
             <button className="dx-choice primary" onClick={() => start(true)}>
               <MessageCircle />
               <span>
-                Hablar con el asistente<small>Por voz o por escrito, a tu ritmo</small>
+                Hablar con el asistente<small>Voz femenina virtual o texto</small>
               </span>
               <ChevronRight />
             </button>
@@ -298,7 +310,7 @@ export default function Diagnostico({ demo = false }) {
           onSubmit={(e) => {
             if (review) return submit(e);
             e.preventDefault();
-            if (busy) return;
+            if (busy || listening) return;
             if (step === 'idea' && talk) return nextIdea();
             if (step === 'scope') {
               if (!data.scope.trim() && !data.text.trim())
@@ -316,8 +328,8 @@ export default function Diagnostico({ demo = false }) {
               (talk ? (
                 <>
                   <p>
-                    Podés contarme varias cosas juntas. Por ejemplo, “Quiero cambiar el piso de la cocina en
-                    Quilmes”.
+                    Tocá Dictar, contame tu idea y tocá Detener. Por ejemplo, “Quiero cambiar el piso de la
+                    cocina en Quilmes”.
                   </p>
                   <textarea
                     {...field('text')}
@@ -370,6 +382,7 @@ export default function Diagnostico({ demo = false }) {
                       type="button"
                       className="dx-chip"
                       aria-pressed={data.scope === option}
+                      disabled={listening}
                       onClick={() => update({ scope: option })}
                     >
                       {option}
@@ -404,7 +417,7 @@ export default function Diagnostico({ demo = false }) {
             {step === 'place' && (
               <>
                 {fast && <p className="dx-bubble">{data.text}</p>}
-                <p>Con la localidad alcanza. No hace falta tu dirección.</p>
+                <p>Confirmá la localidad del trabajo. No hace falta tu dirección.</p>
                 <label>
                   Localidad
                   <input
@@ -421,6 +434,7 @@ export default function Diagnostico({ demo = false }) {
                       type="button"
                       className="dx-chip"
                       key={city}
+                      disabled={listening}
                       onClick={() => update({ locality: city })}
                     >
                       {city}
@@ -497,7 +511,7 @@ export default function Diagnostico({ demo = false }) {
             )}
             {error && <p role="alert">{error}</p>}
             {index >= 0 && (index > 0 || talk) ? (
-              <button type="submit" className="dx-main">
+              <button type="submit" disabled={listening} className="dx-main">
                 {busy
                   ? 'Procesando…'
                   : review

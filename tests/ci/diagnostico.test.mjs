@@ -125,3 +125,20 @@ test('Pérdida de respuesta conserva el pedido y exige un recibo válido', async
   await assert.rejects(send(values, []), { code: 'INVALID_CORE_RESPONSE' });
   assert.equal(bodies[0], bodies[1]);
 });
+
+test('Las preguntas habladas tienen MP3 local y no usan la voz predeterminada del sistema', async () => {
+  const { readFile } = await import('node:fs/promises');
+  const base = new URL('../../src/components/diagnostico/', import.meta.url);
+  const clips = JSON.parse(await readFile(new URL('preguntas.json', base), 'utf8'));
+  const questions = [
+    '¿Qué te gustaría hacer en tu espacio?',
+    '¿En qué localidad es el trabajo?',
+    'Revisá el pedido y dejá tu nombre y un medio de contacto.',
+    ...services.map(s => s.question)
+  ];
+  for (const question of questions) {
+    assert.match(clips[question], /^data:audio\/mpeg;base64,/);
+    assert.ok(Buffer.from(clips[question].split(',')[1], 'base64').length > 1000);
+  }
+  assert.doesNotMatch(await readFile(new URL('Voice.jsx', base), 'utf8'), /speechSynthesis/);
+});

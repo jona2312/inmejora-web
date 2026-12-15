@@ -1,84 +1,156 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { Mic, MicOff, Volume2, VolumeX } from 'lucide-react';
+import { Mic, Square, Volume2, VolumeX } from 'lucide-react';
+import clips from './preguntas.json';
+import { browserInput, localInput, offline, loadLocal } from './voiceInput';
+
+let playback;
+function silence() {
+  playback?.pause();
+  playback = null;
+}
 
 export function useReadQuestions(question, enabled) {
   useEffect(() => {
-    if (!enabled || !question || !window.speechSynthesis || !window.SpeechSynthesisUtterance) return;
-    const sentence = new SpeechSynthesisUtterance(question);
-    sentence.lang = 'es-AR';
-    window.speechSynthesis.speak(sentence);
-    return () => window.speechSynthesis.cancel();
+    if (!enabled || !clips[question]) return;
+    playback = new Audio(clips[question]);
+    playback.play().catch(() => {});
+    return silence;
   }, [question, enabled]);
 }
 
 export function Sound({ on, toggle }) {
-  if (!window.speechSynthesis) return null;
   return (
-    <button type="button" className="dx-link" onClick={toggle} aria-pressed={on}>
-      {on ? <Volume2 /> : <VolumeX />} {on ? 'Silenciar' : 'Leer preguntas'}
+    <button type="button" className="dx-link" aria-pressed={on} onClick={toggle}>
+      {on ? <Volume2 /> : <VolumeX />}
+      {on ? 'Silenciar' : 'Leer preguntas'}
     </button>
   );
 }
 
-export function Dictate({ onResult }) {
+const prompts = {
+  loading: 'Preparando el dictado local…',
+  permission: 'Permití el micrófono cuando lo pida el navegador.',
+  listening: 'Te escucho. Hablá y tocá Detener cuando termines.',
+  finishing: 'Transcribiendo…',
+};
+function explanation(code) {
+  if (['NotAllowedError', 'SecurityError', 'permission', 'not-allowed', 'service-not-allowed'].includes(code))
+    return 'El navegador bloqueó el micrófono. Abrí la página directamente en Chrome o Edge y permití el micrófono en los ajustes del sitio.';
+  if (['NotFoundError', 'NotReadableError', 'audio-capture'].includes(code))
+    return 'No hay un micrófono disponible. Revisá el dispositivo de entrada y cerrá otras llamadas.';
+  if (code === 'network')
+    return 'El servicio de dictado del navegador no respondió. Probá con el micrófono del teclado.';
+  if (code === 'file') return 'Elegí un audio compatible de hasta un minuto y 8 MB, por ejemplo WAV o MP3.';
+  if (code === 'model')
+    return 'No se pudo preparar el dictado local. Cerrá otras pestañas y volvé a abrir el archivo en Chrome o Edge.';
+  if (code === 'timeout') return 'Se agotó la espera. Probá con una frase más corta.';
+  return 'No se detectó voz. Volvé a intentar o usá el micrófono del teclado.';
+}
+
+export function Dictate({ onResult, onActive }) {
+  const [phase, setPhase] = useState('');
+  const [message, setMessage] = useState('');
+  const [preview, setPreview] = useState('');
   const active = useRef(null);
-  const [listening, setListening] = useState(false);
-  const [error, setError] = useState('');
-  const Speech = window.SpeechRecognition || window.webkitSpeechRecognition;
-  useEffect(
-    () => () => {
-      const current = active.current;
+  const local = offline();
+  const supported = local || window.SpeechRecognition || window.webkitSpeechRecognition;
+  useEffect(() => {
+    if (local) loadLocal().catch(() => setMessage(explanation('model')));
+    const cancel = () => {
+      const previous = active.current;
       active.current = null;
-      current?.abort();
-    },
-    [],
-  );
-  if (!Speech) return <small>Para hablar, usá el micrófono del teclado o escribí tu respuesta.</small>;
-  function listen() {
+      previous?.input?.abort();
+      if (previous) {
+        onActive(false);
+        setPhase('');
+        setPreview('');
+      }
+    };
+    window.addEventListener('pagehide', cancel);
+    return () => {
+      window.removeEventListener('pagehide', cancel);
+      cancel();
+    };
+  }, [local, onActive]);
+  function start(file) {
     if (active.current) {
-      active.current.stop();
+      if (phase === 'listening') active.current.input?.stop();
+      else {
+        active.current.input?.abort();
+        active.current = null;
+        onActive(false);
+        setPhase('');
+        setPreview('');
+      }
       return;
     }
-    setError('');
-    window.speechSynthesis?.cancel();
-    const fallback = 'No pudimos escucharte. Podés escribir o usar el micrófono del teclado.';
-    try {
-      const recognition = new Speech();
-      recognition.lang = 'es-AR';
-      recognition.continuous = false;
-      recognition.interimResults = false;
-      recognition.onresult = (event) => {
-        if (active.current === recognition) onResult(event.results[0][0].transcript);
-      };
-      recognition.onerror = () => {
-        if (active.current === recognition) setError(fallback);
-      };
-      recognition.onend = () => {
-        if (active.current === recognition) {
-          active.current = null;
-          setListening(false);
-        }
-      };
-      active.current = recognition;
-      setListening(true);
-      recognition.start();
-    } catch {
+    silence();
+    setMessage('');
+    setPreview('');
+    onActive(true);
+    const session = {};
+    active.current = session;
+    function end(text, code) {
+      if (active.current !== session) return;
       active.current = null;
-      setListening(false);
-      setError(fallback);
+      onActive(false);
+      setPhase('');
+      setPreview('');
+      if (text) {
+        onResult(text);
+        setMessage('Listo. Revisá el texto antes de continuar.');
+      } else setMessage(explanation(code));
+    }
+    const callbacks = {
+      stage: (v) => {
+        if (active.current === session) setPhase(v);
+      },
+      partial: (v) => {
+        if (active.current === session) setPreview(v);
+      },
+      finish: (text) => end(text),
+      fail: (code) => end('', code),
+    };
+    try {
+      session.input = local ? localInput(callbacks, file) : browserInput(callbacks);
+    } catch (e) {
+      end('', e.name);
     }
   }
   return (
-    <div className="dx-speech">
-      <button type="button" className="dx-chip" onClick={listen}>
-        {listening ? <MicOff /> : <Mic />} {listening ? 'Detener' : 'Dictar'}
-      </button>
-      <small role="status">
-        {error ||
-          (listening
-            ? 'Te escucho…'
-            : 'Al dictar, tu navegador puede procesar la voz en línea. Revisá el texto antes de seguir.')}
-      </small>
+    <div className="dx-dictation">
+      <div className="dx-speech">
+        {supported && (
+          <button type="button" className="dx-chip" onClick={() => start()} disabled={phase === 'finishing'}>
+            {phase ? <Square /> : <Mic />}
+            {phase === 'listening' ? 'Detener' : phase ? 'Cancelar' : 'Dictar'}
+          </button>
+        )}
+        <small role="status">
+          {prompts[phase] ||
+            message ||
+            (!supported
+              ? 'Usá el micrófono del teclado o escribí tu respuesta.'
+              : local
+                ? 'El audio se transcribe en tu equipo. Hasta 1 minuto.'
+                : 'Al dictar, el navegador puede procesar la voz en línea. Revisá el texto antes de seguir.')}
+        </small>
+      </div>
+      {preview && <p className="dx-bubble">{preview}</p>}
+      {local && !phase && (
+        <label className="dx-audio">
+          Transcribir un audio guardado
+          <input
+            type="file"
+            accept="audio/*"
+            onChange={(e) => {
+              const f = e.target.files?.[0];
+              e.target.value = '';
+              if (f) start(f);
+            }}
+          />
+        </label>
+      )}
     </div>
   );
 }

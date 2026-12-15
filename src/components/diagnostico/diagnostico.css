@@ -393,3 +393,32 @@
 .dx .dx-tools small {
   white-space: nowrap;
 }
+.dx .dx-demo-note {
+  text-align: center;
+  margin: 16px auto;
+  max-width: 400px;
+}
+.dx .dx-audio {
+  position: relative;
+  cursor: pointer;
+  color: var(--gold);
+  text-decoration: underline;
+  min-height: 39px;
+  font-size: 14px;
+}
+.dx .dx-audio input[type='file'] {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  cursor: pointer;
+  margin: 0;
+  padding: 0;
+  height: 100%;
+}
+.dx .dx-audio:focus-within {
+  outline: 2px solid var(--gold);
+}
+.dx .dx-speech button {
+  background: var(--gold);
+  color: #17160f;
+}

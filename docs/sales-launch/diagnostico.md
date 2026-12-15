@@ -13,8 +13,23 @@ Esta entrega es para evaluación privada. La página de inicio muestra el diagn�
 
 ## Alcance
 
-- El modo hablado usa lectura y dictado del navegador en español. Solo se solicita micrófono al pulsar **Dictar**. El navegador puede procesar el audio en línea. INMEJORA recibe texto revisado. La alternativa es escribir o usar el dictado del teclado. No hay llamadas a proveedores de IA ni reconocimiento de voz continuo.
+- La web controlada reproduce preguntas pregrabadas con voz femenina argentina. El dictado en la web liviana usa reconocimiento del navegador con texto parcial y gestión de errores. Solo se solicita micrófono al pulsar **Dictar**. El navegador puede procesar el audio en línea. INMEJORA recibe texto revisado. La alternativa es escribir o usar el dictado del teclado. No hay llamadas a proveedores de IA ni reconocimiento de voz continuo.
 - El campo de campaña conserva el origen reconocido y una etiqueta corta de campaña. Usar etiquetas sin datos personales. El adaptador envía `lead.v1` con intención `cotizacion` y sin adhesión a marketing. El aviso sigue siendo el de prueba de Core. Revisar el aviso y la admisión antes de cualquier apertura pública.
 - Ejecutar `node --test tests/ci/diagnostico.test.mjs tests/ci/structured-intake.test.mjs tests/ci/sales-launch.test.mjs`. Compilar la aplicación completa con el procedimiento de QA del proyecto al integrar.
 - Base web remota `fab61d03`. La composición privada de oficina `4f0a3c33` tiene cambios propios de presentación. Conservar la comparación antes/después al integrar y verificar que las dos entradas sigan visibles en el primer bloque. Validar la primera visita con el aviso de cookies, el teclado y los navegadores internos de Instagram y Facebook.
 - Reversión mediante la versión web anterior. No se requieren migraciones ni cambios de configuración. Conservar cualquier solicitud que ya cuente con recibo.
+
+
+## Prueba local con reconocimiento sin conexión
+
+La demo independiente carga un modelo español en memoria. Autorizar el micrófono solo desde el archivo abierto en una pestaña de Chrome o Edge. Dictar, detener, revisar y corregir. Si se deniega el permiso se puede elegir un audio de hasta 60 segundos y 8 MB. No se envía el audio al servidor ni se abre una sesión del CRM. Verificar los nombres propios, en especial la localidad. Las transcripciones pueden confundirlos.
+
+Para reconstruir el HTML desde la raíz del repositorio usar `python scripts/qa/diagnostico-voz.py CARPETA_DE_INSUMOS salida.html` con Python 3, Node y esbuild instalados. El script valida los SHA-256, trabaja sin red y necesita estos tres archivos en la carpeta indicada.
+
+- `es.zip` es [vosk-model-small-es-0.42](https://alphacephei.com/vosk/models/vosk-model-small-es-0.42.zip).
+- `package/dist/vosk.js` proviene del paquete npm vosk-browser 0.0.8 de Ciaran O'Reilly.
+- `Apache.txt` es [la licencia Apache 2.0](https://www.apache.org/licenses/LICENSE-2.0.txt).
+
+El modelo y el motor de la demo se distribuyen con la atribución y la licencia en el HTML. El cambio del worker evita descargas y caché persistente. El permiso de evaluación dinámica que requiere este motor se limita al archivo de demostración con conexiones bloqueadas. No trasladar esa política a la web pública. La salida pesa aproximadamente 59 MB y es solo para pruebas de escritorio.
+
+Los audios de preguntas.json se sintetizaron localmente con Piper, voz argentina [Daniela high](https://huggingface.co/rhasspy/piper-voices/tree/main/es/es_AR/daniela/high), entrenamiento de larcanio a partir de [OpenSLR 61](https://www.openslr.org/61/). Las preguntas de INMEJORA se adaptaron a MP3 bajo [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/). Una pregunta sin clip se presenta en pantalla sin recurrir a una voz del sistema.
