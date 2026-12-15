@@ -2,7 +2,7 @@ import React from 'react';
 import ScrollAnimationWrapper from '@/components/ScrollAnimationWrapper';
 import ContactForm from '@/components/ContactForm';
 import { Mail, MessageCircle, MapPin } from 'lucide-react';
-import { buildWhatsappUrl, phoneDisplay } from '@/config/contact';
+import { whatsappLinkProps, phoneDisplay } from '@/config/contact';
 
 const Contacto = () => {
   return (
@@ -43,7 +43,7 @@ const Contacto = () => {
                         <div>
                             <h4 className="font-semibold text-white">WhatsApp</h4>
                             <p className="text-sm text-gray-400 mb-1">Respuesta rápida</p>
-                            <a href={buildWhatsappUrl()} target="_blank" rel="noopener noreferrer" className="text-[#D4AF37] hover:underline font-medium">
+                            <a {...whatsappLinkProps(undefined, { point: 'Sección de contacto' })} className="text-[#D4AF37] hover:underline font-medium">
                                 {phoneDisplay()}
                             </a>
                         </div>

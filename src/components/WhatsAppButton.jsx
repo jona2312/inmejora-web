@@ -1,16 +1,14 @@
 import React from 'react';
 import { motion } from 'framer-motion';
 import { MessageCircle as MessageCircleMore } from 'lucide-react';
-import { buildWhatsappUrl } from '@/config/contact';
+import { whatsappLinkProps } from '@/config/contact';
 
 const WhatsAppButton = () => {
-  const whatsappLink = buildWhatsappUrl('Hola, me interesa conocer más sobre los servicios de INMEJORA de reformas y diseño con IA.');
+  const linkProps = whatsappLinkProps('Hola, me interesa conocer más sobre los servicios de INMEJORA de reformas y diseño con IA.', { point: 'Botón flotante' });
 
   return (
     <motion.a
-      href={whatsappLink}
-      target="_blank"
-      rel="noopener noreferrer"
+      {...linkProps}
       className="fixed bottom-6 right-6 z-40 bg-[#25D366] text-white p-4 rounded-full shadow-lg flex items-center justify-center cursor-pointer"
       initial={{ scale: 0, opacity: 0 }}
       animate={{ scale: 1, opacity: 1 }}

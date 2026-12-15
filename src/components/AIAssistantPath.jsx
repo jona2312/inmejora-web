@@ -5,7 +5,7 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { calculateServiceTotal } from '@/utils/CalculationEngine';
 import { logQuotationUsage } from '@/utils/UsageLogger';
-import { buildWhatsappUrl } from '@/config/contact';
+import { openWhatsapp } from '@/config/contact';
 
 const AIAssistantPath = ({ 
   services, 
@@ -196,7 +196,7 @@ const AIAssistantPath = ({
     const mensaje = (
       `Hola INMEJORA, quiero una cotización personalizada.\nZona: ${selectedZone}\nTrabajos:\n${detalle}\n¿Me contactan para coordinar?`
     );
-    window.open(buildWhatsappUrl(mensaje), '_blank');
+    openWhatsapp(mensaje, { origin: 'cotizador', point: 'Cotizador con asistente' });
   };
 
   const groupedServices = services.reduce((acc, service) => {

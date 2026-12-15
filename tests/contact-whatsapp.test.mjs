@@ -41,9 +41,11 @@ test('personal suffix 0611 is rejected and never used as a destination', () => {
   }
 });
 
-test('a valid override is accepted', () => {
+test('only the approved commercial destination is accepted', () => {
   assert.equal(contact.validCommercialWhatsapp('+54 9 11 3906-6429'), BUSINESS);
-  assert.equal(contact.resolveCommercialWhatsapp('5491199998888'), '5491199998888');
+  assert.equal(contact.resolveCommercialWhatsapp('5491199998888'), BUSINESS);
+  assert.equal(contact.phoneDisplay('5491199998888'), contact.formatPhone(BUSINESS));
+  assert.equal(contact.buildWhatsappUrl('', '5491199998888'), 'https://wa.me/' + BUSINESS);
 });
 
 test('source, HTML and env samples do not contain the personal number', () => {

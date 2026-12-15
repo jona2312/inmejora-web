@@ -2,14 +2,14 @@ import React from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { X, CheckCircle2, MessageCircle, HelpCircle } from 'lucide-react';
 import { Button } from '@/components/ui/button';
-import { buildWhatsappUrl } from '@/config/contact';
+import { openWhatsapp } from '@/config/contact';
 
 const ServiceModal = ({ isOpen, onClose, service }) => {
   if (!isOpen || !service) return null;
 
   // Function to open WhatsApp
   const handleWhatsAppClick = () => {
-    window.open(buildWhatsappUrl(service.whatsappMessage), '_blank');
+    openWhatsapp(service.whatsappMessage, { origin: 'servicios', point: 'Detalle de servicio' });
   };
 
   return (

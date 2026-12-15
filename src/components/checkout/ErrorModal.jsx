@@ -4,7 +4,7 @@ import { useNavigate } from 'react-router-dom';
 import { Button } from '@/components/ui/button';
 import { AlertCircle, ArrowLeft, LayoutDashboard, MessageCircle } from 'lucide-react';
 import WhatsAppButton from '@/components/WhatsAppButton'; // Assuming we can trigger it or link similarly
-import { buildWhatsappUrl } from '@/config/contact';
+import { openWhatsapp } from '@/config/contact';
 
 const ErrorModal = ({ message, customerEmail, sessionId }) => {
   const navigate = useNavigate();
@@ -12,7 +12,7 @@ const ErrorModal = ({ message, customerEmail, sessionId }) => {
   const handleWhatsAppSupport = () => {
     // Basic redirect to WhatsApp API
     const text = `Hola, tuve un problema con mi pago en INMEJORA. ID de Sesión: ${sessionId}`;
-    window.open(buildWhatsappUrl(text), '_blank');
+    openWhatsapp(text, { origin: 'pagos', point: 'Error de pago' });
   };
 
   return (

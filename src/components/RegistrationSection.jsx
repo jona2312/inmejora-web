@@ -5,7 +5,7 @@ import { Loader2, CheckCircle2, MessageCircle, Home, X } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { useToast } from '@/components/ui/use-toast';
 import { useWebhookMessage } from '@/hooks/useWebhookMessage';
-import { resolveCommercialWhatsapp } from '@/config/contact';
+import { whatsappLinkProps } from '@/config/contact';
 
 const RegistrationSection = () => {
   const { toast } = useToast();
@@ -20,7 +20,8 @@ const RegistrationSection = () => {
     newsletter_opt_in: true
   });
 
-  const COMPANY_WHATSAPP_NUMBER = resolveCommercialWhatsapp();
+
+  const registroLink = whatsappLinkProps(undefined, { point: 'Registro' });
 
   const handleChange = (e) => {
     const value = e.target.type === 'checkbox' ? e.target.checked : e.target.value;
@@ -214,10 +215,8 @@ const RegistrationSection = () => {
 
                 <div className="flex flex-col gap-3 w-full">
                   <a 
-                    href={`https://wa.me/${COMPANY_WHATSAPP_NUMBER}`} 
-                    target="_blank" 
-                    rel="noopener noreferrer"
-                    onClick={handleCloseModal}
+                    {...registroLink}
+                    onClick={(event) => { registroLink.onClick(event); handleCloseModal(); }}
                     className="w-full"
                   >
                     <Button className="w-full bg-[#25D366] hover:bg-[#1fb855] text-white font-bold py-6 rounded-xl shadow-lg shadow-green-900/20">

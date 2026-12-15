@@ -3,7 +3,7 @@ import { Link } from 'react-router-dom';
 import { motion } from 'framer-motion';
 import { Instagram, Mail, Phone } from 'lucide-react'; // Facebook oculto: perfil sin confirmar
 import { handleMiProyecto } from '@/utils/whatsappUtils';
-import { buildWhatsappUrl, phoneDisplay, phoneTelHref } from '@/config/contact';
+import { whatsappLinkProps, phoneDisplay, phoneTelHref } from '@/config/contact';
 
 const Footer = () => {
   return (
@@ -80,7 +80,7 @@ const Footer = () => {
               <a href={phoneTelHref()} className="text-gray-400 hover:text-[#d4af37] transition-colors duration-300 flex items-center gap-2">
                 <Phone className="w-4 h-4" /> {phoneDisplay()}
               </a>
-              <a href={buildWhatsappUrl()} target="_blank" rel="noopener noreferrer" className="text-gray-400 hover:text-[#d4af37] transition-colors duration-300 flex items-center gap-2 text-sm">
+              <a {...whatsappLinkProps(undefined, { point: 'Pie de página' })} className="text-gray-400 hover:text-[#d4af37] transition-colors duration-300 flex items-center gap-2 text-sm">
                 WhatsApp
               </a>
             </nav>

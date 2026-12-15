@@ -2,7 +2,7 @@ import React, { useState } from 'react';
 import { motion } from 'framer-motion';
 import { Rocket, Check, MessageCircle, Sparkles } from 'lucide-react';
 import { Button } from '@/components/ui/button';
-import { buildWhatsappUrl } from '@/config/contact';
+import { openWhatsapp } from '@/config/contact';
 
 const FEATURES = [
   'Renders instantáneos con IA en minutos',
@@ -16,7 +16,7 @@ const ComingSoonBanner = () => {
   const [isHovered, setIsHovered] = useState(false);
 
   const handleCTA = () => {
-    window.open(buildWhatsappUrl('Hola! Me interesa el acceso anticipado al Self-Service de Renders 🚀'), '_blank');
+    openWhatsapp('Hola! Me interesa el acceso anticipado al Self-Service de Renders 🚀', { origin: 'renderista', point: 'Acceso anticipado' });
   };
 
   return (

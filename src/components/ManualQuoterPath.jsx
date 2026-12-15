@@ -6,7 +6,7 @@ import { Checkbox } from '@/components/ui/checkbox';
 import { Input } from '@/components/ui/input';
 import { calculateGrandTotal, formatCurrency } from '@/utils/CalculationEngine';
 import { logQuotationUsage } from '@/utils/UsageLogger';
-import { buildWhatsappUrl } from '@/config/contact';
+import { openWhatsapp } from '@/config/contact';
 
 const ManualQuoterPath = ({ 
   services, 
@@ -133,7 +133,7 @@ const ManualQuoterPath = ({
     const mensaje = (
       `Hola INMEJORA, quiero una cotización personalizada.\nZona: ${selectedZone}\nTrabajos:\n${detalle}\n¿Me contactan para coordinar?`
     );
-    window.open(buildWhatsappUrl(mensaje), '_blank');
+    openWhatsapp(mensaje, { origin: 'cotizador', point: 'Cotizador manual' });
   };
 
   return (
