@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { existsSync } from 'node:fs';
-import { HERO_SCENES, pickHeroScene, heroPeriodIndex } from '../src/data/heroScenes.js';
+import { HERO_SCENES, pickHeroScene, heroPeriodIndex, heroSceneOrder } from '../src/data/heroScenes.js';
 
 const s = (id, extra = {}) => ({ id, before: 'b', after: 'a', ...extra });
 
@@ -45,4 +45,18 @@ test('una escena fijada por fecha tiene prioridad y queda fuera de la rotación'
 
 test('sin escenas devuelve null', () => {
   assert.equal(pickHeroScene(new Date(), []), null);
+});
+
+test('el recorrido incluye todas las escenas una vez y empieza por la vigente', () => {
+  const scenes = [s('a'), s('b'), s('c')];
+  const d = new Date('2027-01-04T12:00:00Z');
+  const order = heroSceneOrder(d, scenes, 'weekly');
+  assert.equal(order.length, 3);
+  assert.equal(order[0].id, pickHeroScene(d, scenes, 'weekly').id);
+  assert.deepEqual([...order.map((x) => x.id)].sort(), ['a', 'b', 'c']);
+  assert.deepEqual(heroSceneOrder(d, []), []);
+});
+
+test('los identificadores de escena no se repiten', () => {
+  assert.equal(new Set(HERO_SCENES.map((x) => x.id)).size, HERO_SCENES.length);
 });

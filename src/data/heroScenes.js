@@ -1,5 +1,7 @@
 // Escenas del héroe (antes / después). Para sumar una escena nueva: agregar las
-// imágenes en public/hero/ y una entrada acá. La rotación es automática.
+// imágenes en public/hero/ (jpg y webp) y una entrada acá.
+// El héroe recorre todas las escenas en bucle; la rotación semanal o mensual
+// define cuál se muestra primero.
 // Regla de marca: el "después" es siempre una visualización generada con IA.
 
 export const HERO_ROTATION = 'weekly'; // 'weekly' | 'monthly' | 'fixed'
@@ -11,9 +13,36 @@ export const HERO_SCENES = [
     after: '/hero/living-cocina-despues',
     altBefore: 'Living y cocina antiguos, con pintura descascarada y piso gastado',
     altAfter: 'El mismo living y cocina reformados, luminosos y decorados',
-    // Punto focal del recorte en pantallas angostas (object-position).
+    // Punto focal del recorte (object-position) en pantallas angostas y anchas.
     focusMobile: '50% 50%',
     focusDesktop: '50% 60%',
+  },
+  {
+    id: 'bano',
+    before: '/hero/bano-antes',
+    after: '/hero/bano-despues',
+    altBefore: 'Baño antiguo con azulejos gastados y manchas de humedad',
+    altAfter: 'El mismo baño reformado, con vanitory de madera y ducha con mampara',
+    focusMobile: '60% 50%',
+    focusDesktop: '50% 45%',
+  },
+  {
+    id: 'patio-parrilla',
+    before: '/hero/patio-parrilla-antes',
+    after: '/hero/patio-parrilla-despues',
+    altBefore: 'Patio y fondo de casa deteriorados, con paredes descascaradas',
+    altAfter: 'El mismo patio renovado, con pérgola, parrilla y paredes pintadas',
+    focusMobile: '55% 50%',
+    focusDesktop: '50% 50%',
+  },
+  {
+    id: 'dormitorio-color',
+    before: '/hero/dormitorio-color-antes',
+    after: '/hero/dormitorio-color-despues',
+    altBefore: 'Dormitorio vacío con pintura vieja y descascarada',
+    altAfter: 'El mismo dormitorio pintado y decorado, con pared de color',
+    focusMobile: '50% 50%',
+    focusDesktop: '50% 55%',
   },
 ];
 
@@ -37,4 +66,12 @@ export function pickHeroScene(date = new Date(), scenes = HERO_SCENES, rotation 
   const pool = scenes.filter((s) => !s.from && !s.to);
   const list = pool.length ? pool : scenes;
   return list[heroPeriodIndex(date, rotation) % list.length];
+}
+
+// Orden en que el héroe recorre las escenas: todas, empezando por la vigente.
+export function heroSceneOrder(date = new Date(), scenes = HERO_SCENES, rotation = HERO_ROTATION) {
+  const first = pickHeroScene(date, scenes, rotation);
+  if (!first) return [];
+  const i = scenes.indexOf(first);
+  return [...scenes.slice(i), ...scenes.slice(0, i)];
 }
