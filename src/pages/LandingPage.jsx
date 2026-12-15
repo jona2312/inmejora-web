@@ -4,6 +4,10 @@ import SalesSEO from '@/components/sales/SalesSEO';
 import { SalesHeader, SalesFooter } from '@/components/sales/SalesLayout';
 import { SalesHero, ServicesSection, HowItWorks, WorksSection, ZonesSection, FaqSection, FinalCTA } from '@/components/sales/sections';
 
+import { localCoreEnabled } from '@/lib/projectCoreClient';
+
+const Diagnostico = React.lazy(() => import('@/components/diagnostico/Diagnostico'));
+
 const LandingPage = () => {
   const { hash } = useLocation();
   useEffect(() => {
@@ -21,7 +25,11 @@ const LandingPage = () => {
       />
       <SalesHeader />
       <main id="main-content">
-        <SalesHero />
+        {localCoreEnabled() ? (
+          <React.Suspense fallback={<p className="pt-28">Cargando diagnóstico…</p>}>
+            <Diagnostico />
+          </React.Suspense>
+        ) : <SalesHero />}
         <ServicesSection />
         <HowItWorks />
         <WorksSection />
