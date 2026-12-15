@@ -5,7 +5,7 @@ Esta entrega es para evaluación privada. La página de inicio muestra el diagn�
 ## Probar
 
 1. En el entorno aislado que ya admite consultas de prueba, usar el perfil local de Core o la compilación controlada bajo HTTPS. Abrir `/?utm_source=instagram&utm_campaign=obra01` o `/?utm_source=facebook&utm_campaign=obra01`. Sin habilitar ningún anuncio.
-2. Elegir **Hablar con el asistente**. Probar «Quiero pintar la cocina en Quilmes». Verificar el resumen editable sin volver a elegir pintura, ambiente o localidad. Si no se reconoce la localidad, el asistente la pregunta. Las reglas proponen una categoría y guardan el relato íntegro. Los valores se revisan antes del envío.
+2. Elegir **Hablar con la asistente**. Probar «Quiero pintar la cocina en Quilmes». Verificar el resumen editable sin volver a elegir pintura, ambiente o localidad. Si no se reconoce la localidad, la asistente la pregunta. Las reglas proponen una categoría y guardan el relato íntegro. Los valores se revisan antes del envío.
 3. En otra sesión sintética elegir **Comenzar diagnóstico**, un servicio, un detalle y la localidad. Probar **Sumar fotos, ambiente o medidas**. Se aceptan hasta cuatro fotos privadas de 2 MB por archivo. No se necesita un documento.
 4. Usar un nombre y correo sintéticos. El teléfono internacional es una alternativa de contacto, sin apertura de WhatsApp. Confirmar que no hay alta antes de consentir y pulsar **Pedir cotización**.
 5. Comprobar en Core la recepción única del lead, proyecto y conversación, la campaña, las fotos en su proyecto y el acceso del operador. Verificar que el pedido quede pendiente de revisión humana. Si ya había un recibo en la sesión, se ofrece retomar ese hilo sin adjuntarle los datos nuevos.
@@ -13,7 +13,7 @@ Esta entrega es para evaluación privada. La página de inicio muestra el diagn�
 
 ## Alcance
 
-- La web controlada reproduce preguntas pregrabadas con voz femenina argentina. El dictado en la web liviana usa reconocimiento del navegador con texto parcial y gestión de errores. Solo se solicita micrófono al pulsar **Dictar**. El navegador puede procesar el audio en línea. INMEJORA recibe texto revisado. La alternativa es escribir o usar el dictado del teclado. No hay llamadas a proveedores de IA ni reconocimiento de voz continuo.
+- La web controlada reproduce preguntas pregrabadas con voz femenina argentina. El dictado en la web liviana usa reconocimiento del navegador con texto parcial y gestión de errores. Solo se solicita micrófono al pulsar **Dictar**. El navegador puede procesar el audio en línea. INMEJORA recibe texto revisado. La alternativa es escribir o usar el dictado del teclado. El dictado admite pausas durante el turno según el navegador. No se contrata un servicio de conversación en vivo.
 - El campo de campaña conserva el origen reconocido y una etiqueta corta de campaña. Usar etiquetas sin datos personales. El adaptador envía `lead.v1` con intención `cotizacion` y sin adhesión a marketing. El aviso sigue siendo el de prueba de Core. Revisar el aviso y la admisión antes de cualquier apertura pública.
 - Ejecutar `node --test tests/ci/diagnostico.test.mjs tests/ci/structured-intake.test.mjs tests/ci/sales-launch.test.mjs`. Compilar la aplicación completa con el procedimiento de QA del proyecto al integrar.
 - Base web remota `fab61d03`. La composición privada de oficina `4f0a3c33` tiene cambios propios de presentación. Conservar la comparación antes/después al integrar y verificar que las dos entradas sigan visibles en el primer bloque. Validar la primera visita con el aviso de cookies, el teclado y los navegadores internos de Instagram y Facebook.
@@ -22,7 +22,7 @@ Esta entrega es para evaluación privada. La página de inicio muestra el diagn�
 
 ## Prueba local con reconocimiento sin conexión
 
-La demo independiente carga un modelo español en memoria. Autorizar el micrófono solo desde el archivo abierto en una pestaña de Chrome o Edge. Dictar, detener, revisar y corregir. Si se deniega el permiso se puede elegir un audio de hasta 60 segundos y 8 MB. No se envía el audio al servidor ni se abre una sesión del CRM. Verificar los nombres propios, en especial la localidad. Las transcripciones pueden confundirlos.
+La demo independiente carga un modelo español en memoria. Autorizar el micrófono solo desde el archivo abierto en una pestaña de Chrome o Edge. Dictar, detener, revisar y corregir. Si se deniega el permiso se puede elegir un audio de hasta 90 segundos y 8 MB. No se envía el audio al servidor ni se abre una sesión del CRM. Verificar los nombres propios, en especial la localidad. Las transcripciones pueden confundirlos.
 
 Para reconstruir el HTML desde la raíz del repositorio usar `python scripts/qa/diagnostico-voz.py CARPETA_DE_INSUMOS salida.html` con Python 3, Node y esbuild instalados. El script valida los SHA-256, trabaja sin red y necesita estos tres archivos en la carpeta indicada.
 
@@ -33,3 +33,15 @@ Para reconstruir el HTML desde la raíz del repositorio usar `python scripts/qa/
 El modelo y el motor de la demo se distribuyen con la atribución y la licencia en el HTML. El cambio del worker evita descargas y caché persistente. El permiso de evaluación dinámica que requiere este motor se limita al archivo de demostración con conexiones bloqueadas. No trasladar esa política a la web pública. La salida pesa aproximadamente 59 MB y es solo para pruebas de escritorio.
 
 Los audios de preguntas.json se sintetizaron localmente con Piper, voz argentina [Daniela high](https://huggingface.co/rhasspy/piper-voices/tree/main/es/es_AR/daniela/high), entrenamiento de larcanio a partir de [OpenSLR 61](https://www.openslr.org/61/). Las preguntas de INMEJORA se adaptaron a MP3 bajo [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/). Una pregunta sin clip se presenta en pantalla sin recurrir a una voz del sistema.
+
+## Prueba de la conversación
+
+La bienvenida dura unos 13 segundos. Tocar **Dictar** interrumpe la locución. La demo escucha hasta que se elige **Detener** o se alcanzan 90 segundos. Probar con pausas entre frases y verificar que el resumen conserve ambientes, tareas y plazos. Si el cliente menciona primero la zona, la siguiente pregunta debe pedir el trabajo. El texto sigue siendo editable.
+
+Probar «Quiero reformar la cocina en Berazategui. También quiero pintar las paredes y cambiar el piso. Me gustaría empezar en marzo». Algunas transcripciones fonéticamente parecidas disparan una confirmación. Rechazar la sugerencia y elegir Hudson debe conservar el relato. Si no hay coincidencia se ofrece la lista de localidades y un campo libre. La lista de variantes procede de audios sintéticos y no mide la precisión con clientes reales.
+
+## Criterio comercial para el piloto
+
+Comparar dos versiones con la misma campaña y distribución de tráfico al azar. En una destacar la opción guiada y en la otra la conversación, sin quitar ninguna entrada. Registrar por versión visitas únicas, inicios, pedidos con recibo, consultas calificadas, presupuestos enviados y obras cobradas. Separar las pruebas internas y los duplicados. Contar una consulta calificada cuando el equipo valide contacto, zona atendida y un trabajo cotizable.
+
+Evaluar el margen de contribución adicional de las obras cobradas frente al costo adicional de atención por voz. El costo por obra adicional se calcula solo si la diferencia de obras es positiva, ajustando por volumen de visitas. La demo local no registra métricas ni envía consultas.

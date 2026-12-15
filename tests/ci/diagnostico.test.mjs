@@ -10,6 +10,7 @@ import {
   preparePhotos,
   services,
 } from '../../src/components/diagnostico/flow.js';
+import { locate, confirmPlace } from '../../src/components/diagnostico/localities.js';
 import { createProjectCoreClient, toLeadRequest } from '../../src/lib/projectCoreClient.js';
 
 const text = 'Quiero pintar la cocina en Quilmes y cambiar el piso';
@@ -134,11 +135,55 @@ test('Las preguntas habladas tienen MP3 local y no usan la voz predeterminada de
     '¿Qué te gustaría hacer en tu espacio?',
     '¿En qué localidad es el trabajo?',
     'Revisá el pedido y dejá tu nombre y un medio de contacto.',
-    ...services.map(s => s.question)
+    'confirm-bera',
+    'confirm-quilmes',
+    'pintura',
+    'pisos',
+    'plan',
+    'reforma',
+    ...services.map((s) => s.question),
   ];
   for (const question of questions) {
     assert.match(clips[question], /^data:audio\/mpeg;base64,/);
     assert.ok(Buffer.from(clips[question].split(',')[1], 'base64').length > 1000);
   }
   assert.doesNotMatch(await readFile(new URL('Voice.jsx', base), 'utf8'), /speechSynthesis/);
+});
+
+test('Solo una sugerencia de voz confirmada puede corregir una localidad dudosa', () => {
+  for (const fragment of ['vera satélite', 'velas atari', 'verás atari', 'bera zategui']) {
+    const phrase = 'Quiero reformar mi cocina en ' + fragment + ' y empezar en marzo';
+    assert.equal(locate(phrase), null);
+    assert.equal(interpret(phrase).locality, '');
+    const hint = locate(phrase, true);
+    assert.equal(hint.uncertain, true);
+    assert.equal(hint.city, 'Berazategui');
+    assert.equal(confirmPlace(phrase, hint), 'Quiero reformar mi cocina en Berazategui y empezar en marzo');
+  }
+  assert.equal(locate('En mera satélite', true).only, true);
+  assert.equal(locate('Soy de Berazategui').only, true);
+  assert.equal(locate('Quiero pintar en Berazategui').only, false);
+  assert.equal(locate('en kilmes', true).city, 'Quilmes');
+});
+test('La confirmación respeta negaciones simples y evita elegir entre dos localidades', () => {
+  for (const phrase of [
+    'no es en Berazategui',
+    'no en vera satélite',
+    'Quilmes o Bernal',
+    'cásate',
+    'una antena satélite',
+  ])
+    assert.equal(locate(phrase, true), null);
+  assert.equal(locate('No en Quilmes, en Hudson', true).city, 'Hudson');
+});
+test('Una reforma con varias tareas conserva el alcance y el plazo', () => {
+  const story =
+    'Quiero reformar la cocina en Berazategui. También quiero pintar las paredes y cambiar el piso. Me gustaría empezar en marzo.';
+  const summary = lead({ ...draft, ...interpret(story), text: story }, 'diagnostico');
+  assert.equal(summary.category, 'reformar');
+  assert.equal(summary.locality, 'Berazategui');
+  assert.ok(summary.message.includes(story));
+  assert.equal(interpret('Reformas generales').service.title, 'Remodelación');
+  assert.equal(interpret('Reformar y tirar una pared').service.title, 'Reforma estructural');
+  assert.throws(() => lead({ ...draft, text: 'a'.repeat(2001) }, 'diagnostico'), /acortalo/);
 });

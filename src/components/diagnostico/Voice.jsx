@@ -30,7 +30,7 @@ export function Sound({ on, toggle }) {
 const prompts = {
   loading: 'Preparando el dictado local…',
   permission: 'Permití el micrófono cuando lo pida el navegador.',
-  listening: 'Te escucho. Hablá y tocá Detener cuando termines.',
+  listening: 'Te escucho. Podés hacer pausas. Tocá Detener al terminar.',
   finishing: 'Transcribiendo…',
 };
 function explanation(code) {
@@ -40,7 +40,7 @@ function explanation(code) {
     return 'No hay un micrófono disponible. Revisá el dispositivo de entrada y cerrá otras llamadas.';
   if (code === 'network')
     return 'El servicio de dictado del navegador no respondió. Probá con el micrófono del teclado.';
-  if (code === 'file') return 'Elegí un audio compatible de hasta un minuto y 8 MB, por ejemplo WAV o MP3.';
+  if (code === 'file') return 'Elegí un audio compatible de hasta 90 segundos y 8 MB, por ejemplo WAV o MP3.';
   if (code === 'model')
     return 'No se pudo preparar el dictado local. Cerrá otras pestañas y volvé a abrir el archivo en Chrome o Edge.';
   if (code === 'timeout') return 'Se agotó la espera. Probá con una frase más corta.';
@@ -132,7 +132,7 @@ export function Dictate({ onResult, onActive }) {
             (!supported
               ? 'Usá el micrófono del teclado o escribí tu respuesta.'
               : local
-                ? 'El audio se transcribe en tu equipo. Hasta 1 minuto.'
+                ? 'El audio se transcribe en tu equipo. Hasta 90 segundos.'
                 : 'Al dictar, el navegador puede procesar la voz en línea. Revisá el texto antes de seguir.')}
         </small>
       </div>

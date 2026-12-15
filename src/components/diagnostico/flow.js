@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { locate } from './localities.js';
 
 export const services = [
   [
@@ -60,14 +61,18 @@ const normalize = (s) =>
     .replace(/[\u0300-\u036f]/g, '');
 export function interpret(text) {
   const phrase = normalize(text);
+  // Preserve the full scope of a renovation even when the customer also lists finishes.
+  const structural = services.find((s) => s.title === 'Reforma estructural');
+  const renovation = services.find((s) => s.title === 'Remodelación');
   const service =
+    (structural.match.test(phrase) && structural) ||
+    (/\b(?:reformar|reformas?|remodelar|remodelacion)\b/.test(phrase) && renovation) ||
     services.find(
       (s) =>
         s.match?.test(phrase) && !(s.title === 'Diseño interior' && /patio|exterior|jardin/.test(phrase)),
-    ) || services.at(-1);
-  const place = ['Berazategui', 'Hudson', 'Quilmes', 'Bernal', 'City Bell', 'La Plata', 'CABA'].find((city) =>
-    new RegExp('\\ben ' + city.toLowerCase() + '\\b').test(phrase),
-  );
+    ) ||
+    services.at(-1);
+  const place = locate(text)?.city;
   const room = phrase.match(
     /\b(cocina|bano|living|dormitorio|patio|terraza|frente|comedor|galeria|jardin)\b/,
   );
@@ -117,6 +122,14 @@ export function lead(draft, attribution) {
   ]
     .filter(Boolean)
     .join('\n');
+  if (message.length > 2000)
+    throw new Error(
+      'Tu relato está completo. Para enviar el pedido, acortalo en ' +
+        (message.length - 2000) +
+        ' caracteres.',
+    );
+  if (locality.trim().length > 100 || scope.trim().length > 550)
+    throw new Error('Revisá la extensión de la localidad y del detalle antes de enviar.');
   return {
     name,
     consent,

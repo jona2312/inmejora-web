@@ -63,7 +63,7 @@ export function localInput({ stage, partial, finish, fail }, file) {
     release();
     stage('finishing');
     recognizer.retrieveFinalResult();
-    deadline = setTimeout(() => error('timeout'), 12000);
+    deadline = setTimeout(() => error('timeout'), file ? 45000 : 12000);
   }
   async function begin() {
     if (!file && !navigator.mediaDevices?.getUserMedia) return error('permission');
@@ -85,7 +85,7 @@ export function localInput({ stage, partial, finish, fail }, file) {
       try {
         const audio = await context.decodeAudioData(await file.arrayBuffer());
         if (ended) return;
-        if (audio.duration > 60) return error('file');
+        if (audio.duration > 90) return error('file');
         samples = audio.getChannelData(0);
       } catch {
         return error('file');
@@ -93,7 +93,7 @@ export function localInput({ stage, partial, finish, fail }, file) {
     } else {
       stage('permission');
       stream = await navigator.mediaDevices.getUserMedia({
-        audio: { channelCount: 1, echoCancellation: true, noiseSuppression: true },
+        audio: { channelCount: 1, echoCancellation: true, noiseSuppression: true, autoGainControl: false },
         video: false,
       });
       if (ended) {
@@ -130,10 +130,19 @@ export function localInput({ stage, partial, finish, fail }, file) {
     node.connect(context.destination);
     stream.getAudioTracks()[0].onended = stop;
     stage('listening');
-    timer = setTimeout(stop, 60000);
+    timer = setTimeout(stop, 90000);
   }
   begin().catch((e) => error(e.name || 'model'));
-  return { abort, stop };
+  return {
+    abort,
+    stop: () => {
+      // Allow the audio graph to deliver its last frame before flushing.
+      if (ended || stopped) return;
+      stage('finishing');
+      clearTimeout(timer);
+      timer = setTimeout(stop, 220);
+    },
+  };
 }
 
 export function browserInput({ stage, partial, finish, fail }) {
@@ -145,7 +154,7 @@ export function browserInput({ stage, partial, finish, fail }) {
     timer;
   rec.lang = 'es-AR';
   rec.interimResults = true;
-  rec.continuous = false;
+  rec.continuous = true;
   rec.onstart = () => stage('listening');
   rec.onresult = ({ results }) => {
     last = Array.from(results, (r) => r[0].transcript)
@@ -160,18 +169,21 @@ export function browserInput({ stage, partial, finish, fail }) {
   };
   rec.onerror = (e) => {
     clearTimeout(timer);
-    fail(e.error);
+    if (last || final) finish(last || final);
+    else fail(e?.error);
   };
   rec.onend = () => {
     clearTimeout(timer);
-    finish(final || last);
+    finish(last || final);
   };
   stage('permission');
-  rec.start();
-  timer = setTimeout(() => {
-    rec.abort();
-    fail('timeout');
-  }, 60000);
+  timer = setTimeout(() => rec.stop(), 90000);
+  try {
+    rec.start();
+  } catch (e) {
+    clearTimeout(timer);
+    throw e;
+  }
   return {
     abort() {
       clearTimeout(timer);

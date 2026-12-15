@@ -21,6 +21,7 @@ import {
 import { createProjectCoreClient } from '../../lib/projectCoreClient';
 import { services, interpret, campaign, lead, preparePhotos, delivery } from './flow';
 import { Dictate, Sound, useReadQuestions } from './Voice';
+import { locate, confirmPlace } from './localities';
 import './diagnostico.css';
 
 const icons = [PaintRoller, Grid2X2, House, LampDesk, Trees, Wrench, Hammer, Ellipsis];
@@ -56,6 +57,8 @@ function Blueprint() {
 }
 
 export default function Diagnostico({ demo = false }) {
+  const [hint, setHint] = useState(null);
+  const [knownCity, setKnownCity] = useState('');
   const [fast, setFast] = useState(false);
   const [previousText, setPreviousText] = useState('');
   const [step, setStep] = useState('start');
@@ -75,7 +78,7 @@ export default function Diagnostico({ demo = false }) {
     start: 'Empecemos por entenderte',
     idea: talk ? '¿Qué te gustaría hacer en tu espacio?' : '¿Qué querés hacer?',
     scope: data.service?.question,
-    place: '¿En qué localidad es el trabajo?',
+    place: hint ? '¿Es en ' + hint.city + '?' : '¿En qué localidad es el trabajo?',
     review: '¿Así lo querés pedir?',
     existing: 'Ya hay una consulta en esta sesión',
     partial: 'Recibimos tu pedido. Faltan fotos.',
@@ -83,10 +86,21 @@ export default function Diagnostico({ demo = false }) {
     example: 'Así lo vería el equipo',
     uncertain: 'Falta confirmar la recepción',
   }[step];
-  useReadQuestions(
-    step === 'review' ? 'Revisá el pedido y dejá tu nombre y un medio de contacto.' : question,
-    sound && steps.includes(step),
-  );
+  const followUp = {
+    Pintura: ['pintura', 'Podemos ayudarte a elegir las terminaciones y cotizar la pintura.'],
+    'Pisos y revestimientos': ['pisos', 'Podemos evaluar qué piso te conviene y cotizar la colocación.'],
+    Remodelación: ['reforma', 'Podemos ayudarte con la reforma, desde el diseño hasta la obra.'],
+  }[data.service?.title];
+  const spoken = {
+    idea: knownCity ? 'plan' : question,
+    place: hint
+      ? hint.city === 'Berazategui'
+        ? 'confirm-bera'
+        : 'confirm-quilmes'
+      : followUp?.[0] || question,
+    review: 'Revisá el pedido y dejá tu nombre y un medio de contacto.',
+  };
+  useReadQuestions(spoken[step] || question, sound && steps.includes(step));
   useEffect(() => {
     if (step !== 'start') {
       title.current?.focus({ preventScroll: true });
@@ -96,6 +110,8 @@ export default function Diagnostico({ demo = false }) {
   function go(next) {
     if (next === 'start') window.scrollTo(0, 0);
     setError('');
+    if (next !== 'place') setHint(null);
+    if (next === 'start') setKnownCity('');
     setStep(next);
   }
   function update(fields) {
@@ -113,8 +129,25 @@ export default function Diagnostico({ demo = false }) {
       onActive={setListening}
       onResult={(value) => {
         const next = [data[key].trim(), value.trim()].filter(Boolean).join(' ');
-        if (next.length <= limit) update({ [key]: next });
-        else setError('La respuesta es larga. Probá con una frase más corta.');
+        if (key === 'locality') {
+          const place = locate(next, true);
+          if (place?.uncertain) {
+            setHint({ ...place, field: 'locality' });
+            return;
+          }
+          if (place) {
+            selectCity(place.city);
+            return;
+          }
+        }
+        update({ [key]: next });
+        if (next.length > limit) {
+          setError(
+            'Guardé el texto para que lo revises. Acortalo en ' + (next.length - limit) + ' caracteres.',
+          );
+          return;
+        }
+        if (key === 'text') nextIdea(next, true);
       }}
     />
   );
@@ -128,20 +161,52 @@ export default function Diagnostico({ demo = false }) {
     setSound(conversation);
     go('idea');
   }
-  function nextIdea() {
+  function selectCity(city) {
+    if (fast) setKnownCity('');
+    update({ locality: city });
+    if (fast && !data.text.trim()) return askWork(city);
+    if (fast) go('review');
+    else setHint(null);
+  }
+  function askWork(city) {
+    setKnownCity(city);
+    setPreviousText('');
+    update({ locality: city, text: '', service: null, scope: '' });
+    go('idea');
+  }
+  function acceptCity() {
+    if (hint.field === 'locality') return selectCity(hint.city);
+    if (hint.only) return askWork(hint.city);
+    const text = confirmPlace(data.text, hint);
+    update({ locality: hint.city, text });
+    setPreviousText(text);
+    go('review');
+  }
+  function nextIdea(text = data.text, speech = false) {
     if (
-      data.text.trim().length < 4 ||
-      /^(hola|buenas|buen día|buenos días|presupuesto)[!.? ]*$/i.test(data.text.trim())
+      text.trim().length < 4 ||
+      /^(hola|buenas|buen día|buenos días|presupuesto)[!.? ]*$/i.test(text.trim())
     )
       return setError('Contame un poco más o elegí una opción.');
-    const info = interpret(data.text);
-    const changed = previousText !== data.text;
+    if (text.trim().length > 1750)
+      return setError(
+        'Acortá tu relato en ' + (text.trim().length - 1750) + ' caracteres antes de continuar.',
+      );
+    const found = locate(text, speech);
+    if (found?.only && !found.uncertain) return askWork(found.city);
+    const info = interpret(text);
+    const changed = previousText !== text;
     if (changed) {
-      update({ ...info, scope: '' });
-      setPreviousText(data.text);
+      if (info.locality || found?.uncertain) setKnownCity('');
+      else if (knownCity) info.locality = knownCity;
+      update({ ...info, text, scope: '' });
+      setPreviousText(text);
     }
     setFast(true);
-    go((changed ? info.locality : data.locality) ? 'review' : 'place');
+    if (found?.uncertain) {
+      setHint({ ...found, field: 'text' });
+      go('place');
+    } else go((changed ? info.locality : data.locality) ? 'review' : 'place');
   }
   async function attach(event) {
     const files = Array.from(event.target.files);
@@ -214,6 +279,11 @@ export default function Diagnostico({ demo = false }) {
         )}
       </div>
       {data.text.trim() && <p>{data.text}</p>}
+      {review && talk && data.text && (
+        <button type="button" className="dx-link" onClick={() => go('idea')}>
+          Corregir lo que dije
+        </button>
+      )}
       {data.scope.trim() && <p>{data.scope}</p>}
       <div>
         <strong>{[data.locality, data.room].filter(Boolean).join(' · ')}</strong>
@@ -247,8 +317,7 @@ export default function Diagnostico({ demo = false }) {
         )}
         {demo && step === 'start' && (
           <small className="dx-demo-note">
-            Para dictar, descargá el archivo y abrilo en Chrome o Edge. Si la vista previa bloquea el
-            micrófono, podés cargar un audio.
+            Para usar el micrófono, abrí el archivo descargado en Chrome o Edge.
           </small>
         )}
         {index >= 0 && (
@@ -284,12 +353,13 @@ export default function Diagnostico({ demo = false }) {
         {step === 'start' && (
           <>
             <p>
-              ¿Qué querés mejorar en tu casa o negocio? Contanos tu idea y la zona para pedir una cotización.
+              Desde pintar un ambiente hasta renovar tu casa entera, te ayudamos con el diseño, la cotización
+              y la obra.
             </p>
             <button className="dx-choice primary" onClick={() => start(true)}>
               <MessageCircle />
               <span>
-                Hablar con el asistente<small>Voz femenina virtual o texto</small>
+                Hablar con la asistente<small>Asistente virtual por voz o texto</small>
               </span>
               <ChevronRight />
             </button>
@@ -310,7 +380,7 @@ export default function Diagnostico({ demo = false }) {
           onSubmit={(e) => {
             if (review) return submit(e);
             e.preventDefault();
-            if (busy || listening) return;
+            if (busy || listening || hint) return;
             if (step === 'idea' && talk) return nextIdea();
             if (step === 'scope') {
               if (!data.scope.trim() && !data.text.trim())
@@ -319,6 +389,7 @@ export default function Diagnostico({ demo = false }) {
             }
             if (step === 'place') {
               if (data.locality.trim().length < 2) return setError('Indicá la localidad del trabajo.');
+              if (fast && !data.text) return askWork(data.locality.trim());
               go('review');
             }
           }}
@@ -327,18 +398,22 @@ export default function Diagnostico({ demo = false }) {
             {step === 'idea' &&
               (talk ? (
                 <>
-                  <p>
-                    Tocá Dictar, contame tu idea y tocá Detener. Por ejemplo, “Quiero cambiar el piso de la
-                    cocina en Quilmes”.
-                  </p>
+                  {knownCity && <p>Ya tengo la zona, {knownCity}. ¿Qué te gustaría mejorar primero?</p>}
+                  {!knownCity && (
+                    <p>
+                      Te acompañamos desde el diseño hasta la obra terminada. Con tu idea alcanza para
+                      empezar.
+                    </p>
+                  )}
+                  {dictate('text', 1750)}
                   <textarea
                     {...field('text')}
-                    maxLength={900}
-                    rows={4}
+                    maxLength={1750}
+                    rows={3}
                     aria-label="Tu idea"
-                    placeholder="Me gustaría…"
+                    placeholder="O escribí acá, por ejemplo, quiero renovar la cocina…"
                   />
-                  {dictate('text', 900)}
+
                   <button className="dx-link" type="button" onClick={() => start(false)}>
                     Prefiero elegir opciones
                   </button>
@@ -416,58 +491,87 @@ export default function Diagnostico({ demo = false }) {
             )}
             {step === 'place' && (
               <>
-                {fast && <p className="dx-bubble">{data.text}</p>}
-                <p>Confirmá la localidad del trabajo. No hace falta tu dirección.</p>
-                <label>
-                  Localidad
-                  <input
-                    maxLength={100}
-                    autoComplete="address-level2"
-                    placeholder="Ej. Quilmes"
-                    {...field('locality')}
-                  />
-                </label>
-                {talk && !data.locality && dictate('locality', 100)}
-                <div className="dx-chips">
-                  {['Berazategui', 'Quilmes', 'Hudson'].map((city) => (
+                {hint ? (
+                  <>
+                    <p>La localidad no se escuchó con claridad. Confirmala para seguir.</p>
+                    <button className="dx-main" type="button" onClick={acceptCity}>
+                      Sí, en {hint.city}
+                      <Check />
+                    </button>
                     <button
+                      className="dx-link"
                       type="button"
-                      className="dx-chip"
-                      key={city}
-                      disabled={listening}
-                      onClick={() => update({ locality: city })}
+                      onClick={() => {
+                        if (hint.only && hint.field === 'text') {
+                          update({ text: '' });
+                          setPreviousText('');
+                        }
+                        setHint(null);
+                      }}
                     >
-                      {city}
+                      Es en otra localidad
                     </button>
-                  ))}
-                </div>
-                <details open={!fast || undefined}>
-                  <summary>Sumar fotos, ambiente o medidas</summary>
-                  <label>
-                    Ambiente o sector <small>Opcional</small>
-                    <input maxLength={100} placeholder="Ej. Cocina" {...field('room')} />
-                  </label>
-                  <label>
-                    Medidas <small>Opcional</small>
-                    <input maxLength={100} placeholder="Ej. 3 × 4 m" {...field('measurements')} />
-                  </label>
-                  <label className="dx-photos">
-                    <ImagePlus /> {photos.length ? 'Reemplazar fotos' : 'Agregar fotos privadas'}
-                    <input
-                      type="file"
-                      aria-label="Fotos privadas"
-                      multiple
-                      accept="image/jpeg,image/png,image/webp"
-                      onChange={attach}
-                    />
-                  </label>
-                  <small>Opcional · Hasta 4 fotos JPG, PNG o WebP de 2 MB cada una.</small>
-                  {photos.length > 0 && (
-                    <button type="button" className="dx-link" onClick={() => setPhotos([])}>
-                      Quitar fotos ({photos.length})
-                    </button>
-                  )}
-                </details>
+                  </>
+                ) : (
+                  <>
+                    {fast && followUp && <p>{followUp[1]}</p>}
+                    {fast && data.text && <p className="dx-bubble">{data.text}</p>}
+                    <p>Con la localidad alcanza. No hace falta la dirección.</p>
+                    <label>
+                      Localidad
+                      <input
+                        maxLength={100}
+                        autoComplete="address-level2"
+                        placeholder="Ej. Quilmes"
+                        {...field('locality')}
+                      />
+                    </label>
+                    {talk && !data.locality && dictate('locality', 100)}
+                    <div className="dx-chips">
+                      {['Berazategui', 'Quilmes', 'Hudson', 'Bernal', 'City Bell'].map((city) => (
+                        <button
+                          type="button"
+                          className="dx-chip"
+                          key={city}
+                          disabled={listening}
+                          onClick={() => {
+                            if (!data.text && fast) askWork(city);
+                            else selectCity(city);
+                          }}
+                        >
+                          {city}
+                        </button>
+                      ))}
+                    </div>
+                    <details open={!fast || undefined}>
+                      <summary>Sumar fotos, ambiente o medidas</summary>
+                      <label>
+                        Ambiente o sector <small>Opcional</small>
+                        <input maxLength={100} placeholder="Ej. Cocina" {...field('room')} />
+                      </label>
+                      <label>
+                        Medidas <small>Opcional</small>
+                        <input maxLength={100} placeholder="Ej. 3 × 4 m" {...field('measurements')} />
+                      </label>
+                      <label className="dx-photos">
+                        <ImagePlus /> {photos.length ? 'Reemplazar fotos' : 'Agregar fotos privadas'}
+                        <input
+                          type="file"
+                          aria-label="Fotos privadas"
+                          multiple
+                          accept="image/jpeg,image/png,image/webp"
+                          onChange={attach}
+                        />
+                      </label>
+                      <small>Opcional · Hasta 4 fotos JPG, PNG o WebP de 2 MB cada una.</small>
+                      {photos.length > 0 && (
+                        <button type="button" className="dx-link" onClick={() => setPhotos([])}>
+                          Quitar fotos ({photos.length})
+                        </button>
+                      )}
+                    </details>
+                  </>
+                )}
               </>
             )}
             {review && (
@@ -510,7 +614,7 @@ export default function Diagnostico({ demo = false }) {
               </>
             )}
             {error && <p role="alert">{error}</p>}
-            {index >= 0 && (index > 0 || talk) ? (
+            {index >= 0 && !hint && (index > 0 || talk) ? (
               <button type="submit" disabled={listening} className="dx-main">
                 {busy
                   ? 'Procesando…'
