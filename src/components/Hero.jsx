@@ -21,7 +21,7 @@ const Hero = () => {
     <section id="inicio" className="relative h-screen w-full flex flex-col items-center justify-center overflow-hidden">
       <HeroBeforeAfter />
 
-      <div className="relative z-20 container mx-auto px-4 flex flex-col items-center justify-center h-full text-center">
+      <div className="relative z-20 container mx-auto px-4 pb-12 sm:pb-0 flex flex-col items-center justify-center h-full text-center">
         
         <motion.div
           initial={{ opacity: 1, scale: 1 }}
