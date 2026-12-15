@@ -1,11 +1,10 @@
 import React from 'react';
 import { motion } from 'framer-motion';
 import { ArrowDown, ArrowRight } from 'lucide-react';
-import { useHeroBeforeAfter, HeroBackground, HeroCompareControl } from './HeroBeforeAfter';
+import HeroBeforeAfter from './HeroBeforeAfter';
 import CTAButton from '@/components/CTAButton';
 
 const Hero = () => {
-  const hero = useHeroBeforeAfter();
   const scrollToContent = () => {
     const nextSection = document.getElementById('hero-text');
     if (nextSection) {
@@ -20,9 +19,9 @@ const Hero = () => {
 
   return (
     <section id="inicio" className="relative h-screen w-full flex flex-col items-center justify-center overflow-hidden">
-      <HeroBackground {...hero} />
+      <HeroBeforeAfter />
 
-      <div className="relative z-20 container mx-auto px-4 pb-20 md:pb-10 flex flex-col items-center justify-center h-full text-center pointer-events-none [&_a]:pointer-events-auto [&_button]:pointer-events-auto">
+      <div className="relative z-20 container mx-auto px-4 flex flex-col items-center justify-center h-full text-center">
         
         <motion.div
           initial={{ opacity: 1, scale: 1 }}
@@ -66,15 +65,13 @@ const Hero = () => {
             className="w-full sm:w-auto text-white border-white/50 hover:bg-white/10 hover:border-white bg-black/30 backdrop-blur-sm" 
           />
         </motion.div>
-
-        <HeroCompareControl {...hero} />
       </div>
 
       <motion.div
         initial={{ opacity: 1 }}
         animate={{ opacity: 1 }}
         transition={{ delay: 1.5, duration: 1 }}
-        className="absolute bottom-4 md:bottom-6 left-1/2 transform -translate-x-1/2 z-20 cursor-pointer"
+        className="absolute bottom-10 left-1/2 transform -translate-x-1/2 z-20 cursor-pointer"
         onClick={scrollToContent}
       >
         <motion.div
