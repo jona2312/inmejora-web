@@ -1,7 +1,7 @@
 import '../../scripts/ci/offline-guard.mjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { randomUUID } from 'node:crypto';
+import { createHash, randomUUID } from 'node:crypto';
 import {
   campaign,
   delivery,
@@ -20,7 +20,8 @@ const draft = {
   scope: '',
   measurements: '',
   name: 'Prueba',
-  contact: 'qa@example.invalid',
+  channel: 'email',
+  email: 'qa@example.invalid',
   consent: true,
 };
 const values = lead(draft, campaign('?utm_source=ig&utm_campaign=cocina_01&fbclid=ignorar'));
@@ -50,7 +51,9 @@ test('Opciones sin dictado, un contacto y declaración literal', () => {
           text: '',
           scope: 'Solo un sector',
           measurements: '3 x 4 m',
-          contact: '+54 9 11 0000 0000',
+          channel: 'whatsapp',
+          prefix: '+549',
+          phone: '+54 9 11 0000 0000',
         },
         'diagnostico',
       ),
@@ -72,7 +75,7 @@ test('Consentimiento, contacto, localidad y alcance obligatorios', () => {
   for (const change of [
     { consent: false },
     { name: ' ' },
-    { contact: 'hola' },
+    { email: 'hola' },
     { locality: ' ' },
     { text: '', scope: '' },
   ])
@@ -127,12 +130,23 @@ test('Pérdida de respuesta conserva el pedido y exige un recibo válido', async
   assert.equal(bodies[0], bodies[1]);
 });
 
-test('Las preguntas habladas tienen MP3 local y no usan la voz predeterminada del sistema', async () => {
+test('Las preguntas habladas tienen audio local y no usan la voz predeterminada del sistema', async () => {
   const { readFile } = await import('node:fs/promises');
   const base = new URL('../../src/components/diagnostico/', import.meta.url);
-  const clips = JSON.parse(await readFile(new URL('preguntas.json', base), 'utf8'));
+  const { clips, prompts } = JSON.parse(await readFile(new URL('preguntas.json', base), 'utf8'));
+  assert.equal(prompts.welcome.text, 'Hola, soy la asistente virtual de INMEJORA. Contame, ¿qué te gustaría cambiar?');
+  assert.equal(prompts.welcome.clip, 'bienvenida-breve');
+  const greeting = clips[prompts.welcome.clip];
+  assert.match(greeting, /^data:audio\/wav;base64,/);
+  // Exact WAV selected in the voice comparison, including its pauses.
+  assert.equal(
+    createHash('sha256').update(Buffer.from(greeting.split(',')[1], 'base64')).digest('hex'),
+    '79a887247bbd59f43f203ede8c0421fc156c6de8919f85ddda701e033fa7e32e',
+  );
   const questions = [
-    '¿Qué te gustaría hacer en tu espacio?',
+    ...Object.values(prompts)
+      .map((p) => p.clip)
+      .filter((clip) => clip && clip !== prompts.welcome.clip),
     '¿En qué localidad es el trabajo?',
     'Revisá el pedido y dejá tu nombre y un medio de contacto.',
     'confirm-bera',
@@ -183,7 +197,82 @@ test('Una reforma con varias tareas conserva el alcance y el plazo', () => {
   assert.equal(summary.category, 'reformar');
   assert.equal(summary.locality, 'Berazategui');
   assert.ok(summary.message.includes(story));
-  assert.equal(interpret('Reformas generales').service.title, 'Remodelación');
+  assert.equal(interpret('Reformas generales').service.title, 'Reformas generales');
   assert.equal(interpret('Reformar y tirar una pared').service.title, 'Reforma estructural');
   assert.throws(() => lead({ ...draft, text: 'a'.repeat(2001) }, 'diagnostico'), /acortalo/);
+});
+test('WhatsApp argentino, área variable y un solo canal en lead.v1', () => {
+  const mobile = { ...draft, channel: 'whatsapp', prefix: '+549' };
+  const contact = (phone, fields = {}) =>
+    toLeadRequest(lead({ ...mobile, phone, ...fields }, 'diagnostico'), randomUUID()).contact;
+  for (const raw of [
+    '11 0000 0000',
+    '+54 11 0000 0000',
+    '54 9 11 0000 0000',
+    '+54 9 11 0000 0000',
+    '(011) 15-0000-0000',
+    '11 15 0000 0000',
+  ]) {
+    assert.deepEqual(contact(raw), { name: 'Prueba', channel: 'whatsapp', phone: '+5491100000000' });
+  }
+  assert.equal(contact('221 000 0000').phone, '+5492210000000');
+  assert.equal(contact('(0221) 15 000-0000').phone, '+5492210000000');
+  assert.equal(contact('02223 15 000000').phone, '+5492223000000');
+  for (const raw of [
+    '',
+    '+54 9',
+    '+54 9 11',
+    '11a00000000',
+    '00000000',
+    '15 0000 0000',
+    '11 0000 000',
+    '221 000 000',
+    '11 0000 00000',
+    '+5495491100000000',
+    '+598 00000000',
+    '9990000000',
+  ]) {
+    assert.throws(() => contact(raw), /10 dígitos/);
+  }
+  assert.deepEqual(contact('11 0000 0000', { channel: 'email' }), {
+    name: 'Prueba',
+    channel: 'email',
+    email: draft.email,
+  });
+  assert.equal(contact('00000000', { prefix: '+598' }).phone, '+59800000000');
+  assert.equal(contact('+34 600000000', { prefix: '+', customPrefix: '+34' }).phone, '+34600000000');
+  assert.throws(() => contact('', { prefix: '+598' }));
+  assert.throws(() => contact('11 0000 0000', { prefix: '+', customPrefix: '+54' }));
+});
+
+test('Zona de obra, subzona, alternativas y correcciones', () => {
+  assert.equal(services.length, 8);
+  assert.equal(interpret('Quiero cambiar el piso en Quilmes Centro').locality, 'Quilmes Centro');
+  const place = locate('Vivo en Bernal pero la obra es en Hudson');
+  assert.equal(place.city, 'Hudson');
+  assert.equal(place.only, true);
+  assert.equal(locate('La obra es en Bernal o en Hudson'), null);
+  assert.equal(locate('Vivo en Bernal pero la obra es en Verazategui', true).uncertain, true);
+  assert.equal(locate('Soy de Quilmes, de Hudson, de Bernal'), null);
+  assert.equal(locate('Pintar en Quilmes, perdón, en City Bell').city, 'City Bell');
+  for (const doubtful of ['Verazategui', 'vera satellite']) {
+    assert.equal(locate(doubtful), null);
+    assert.equal(locate(doubtful, true).uncertain, true);
+  }
+  const ruta = {
+    ...draft,
+    locality: 'Ruta 2',
+    reference: 'km 40',
+    measurements: '3 × 4 m',
+    room: 'Cocina',
+    text: '',
+    scope: 'Necesitan reparación',
+  };
+  const { project } = toLeadRequest(lead(ruta, 'diagnostico'), randomUUID());
+  assert.equal(project.locality, 'Ruta 2 · km 40');
+  assert.equal(project.zone, null);
+  assert.equal(project.room, 'Cocina');
+  assert.deepEqual(project.measurements, { declared: '3 × 4 m' });
+  assert.doesNotMatch(project.description, /12|m²/);
+  assert.equal(lead({ ...ruta, locality: 'Bernal' }).locality, 'Bernal');
 });

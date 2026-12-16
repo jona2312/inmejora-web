@@ -1,8 +1,10 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { Mic, Square, Volume2, VolumeX } from 'lucide-react';
-import clips from './preguntas.json';
-import { browserInput, localInput, offline, loadLocal } from './voiceInput';
+import recordings from './preguntas.json';
+import { browserInput, localInput, offline } from './voiceInput';
 
+const { clips, prompts } = recordings;
+export { prompts };
 let playback;
 function silence() {
   playback?.pause();
@@ -11,8 +13,9 @@ function silence() {
 
 export function useReadQuestions(question, enabled) {
   useEffect(() => {
-    if (!enabled || !clips[question]) return;
-    playback = new Audio(clips[question]);
+    const clip = clips[prompts[question]?.clip || question];
+    if (!enabled || !clip) return;
+    playback = new Audio(clip);
     playback.play().catch(() => {});
     return silence;
   }, [question, enabled]);
@@ -27,7 +30,7 @@ export function Sound({ on, toggle }) {
   );
 }
 
-const prompts = {
+const stages = {
   loading: 'Preparando el dictado local…',
   permission: 'Permití el micrófono cuando lo pida el navegador.',
   listening: 'Te escucho. Podés hacer pausas. Tocá Detener al terminar.',
@@ -44,7 +47,7 @@ function explanation(code) {
   if (code === 'model')
     return 'No se pudo preparar el dictado local. Cerrá otras pestañas y volvé a abrir el archivo en Chrome o Edge.';
   if (code === 'timeout') return 'Se agotó la espera. Probá con una frase más corta.';
-  return 'No se detectó voz. Volvé a intentar o usá el micrófono del teclado.';
+  return 'No se detectó voz. Podés escribir o elegir una opción.';
 }
 
 export function Dictate({ onResult, onActive }) {
@@ -55,7 +58,6 @@ export function Dictate({ onResult, onActive }) {
   const local = offline();
   const supported = local || window.SpeechRecognition || window.webkitSpeechRecognition;
   useEffect(() => {
-    if (local) loadLocal().catch(() => setMessage(explanation('model')));
     const cancel = () => {
       const previous = active.current;
       active.current = null;
@@ -127,7 +129,7 @@ export function Dictate({ onResult, onActive }) {
           </button>
         )}
         <small role="status">
-          {prompts[phase] ||
+          {stages[phase] ||
             message ||
             (!supported
               ? 'Usá el micrófono del teclado o escribí tu respuesta.'
