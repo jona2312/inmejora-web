@@ -1,7 +1,7 @@
 import '../../scripts/ci/offline-guard.mjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { randomUUID } from 'node:crypto';
+import { createHash, randomUUID } from 'node:crypto';
 import {
   campaign,
   delivery,
@@ -130,16 +130,23 @@ test('Pérdida de respuesta conserva el pedido y exige un recibo válido', async
   assert.equal(bodies[0], bodies[1]);
 });
 
-test('Las preguntas habladas tienen MP3 local y no usan la voz predeterminada del sistema', async () => {
+test('Las preguntas habladas tienen audio local y no usan la voz predeterminada del sistema', async () => {
   const { readFile } = await import('node:fs/promises');
   const base = new URL('../../src/components/diagnostico/', import.meta.url);
   const { clips, prompts } = JSON.parse(await readFile(new URL('preguntas.json', base), 'utf8'));
-  assert.match(prompts.welcome.text, /INMEJORA/);
+  assert.equal(prompts.welcome.text, 'Hola, soy la asistente virtual de INMEJORA. Contame, ¿qué te gustaría cambiar?');
+  assert.equal(prompts.welcome.clip, 'bienvenida-breve');
+  const greeting = clips[prompts.welcome.clip];
+  assert.match(greeting, /^data:audio\/wav;base64,/);
+  // Exact WAV selected in the voice comparison, including its pauses.
+  assert.equal(
+    createHash('sha256').update(Buffer.from(greeting.split(',')[1], 'base64')).digest('hex'),
+    '79a887247bbd59f43f203ede8c0421fc156c6de8919f85ddda701e033fa7e32e',
+  );
   const questions = [
     ...Object.values(prompts)
       .map((p) => p.clip)
-      .filter(Boolean),
-    '¿Qué te gustaría hacer en tu espacio?',
+      .filter((clip) => clip && clip !== prompts.welcome.clip),
     '¿En qué localidad es el trabajo?',
     'Revisá el pedido y dejá tu nombre y un medio de contacto.',
     'confirm-bera',

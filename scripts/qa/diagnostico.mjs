@@ -111,6 +111,13 @@ async function check(width) {
     await page.goto(demoURL);
     await click('Hablar con la asistente');
   };
+  const checkWelcome = async () => {
+    await expect(page.locator('.dx')).toContainText('Hola, soy la asistente virtual de INMEJORA. Contame, ¿qué te gustaría cambiar?');
+    await expect.poll(() => page.evaluate(() => globalThis.clip?.currentTime)).toBeGreaterThan(0);
+    const duration = await page.evaluate(() => globalThis.clip.duration);
+    assert.ok(Math.abs(duration - 4.932) < 0.01, 'Se esperaba la bienvenida breve de Daniela');
+    assert.equal(await page.evaluate(() => globalThis.plays), 1);
+  };
   const guided = async () => {
     await click('Comenzar diagnóstico');
     await click('Pintura');
@@ -163,6 +170,8 @@ async function check(width) {
   console.log(width, 'guiado, opcionales, autorización, silencio y ambos canales OK');
 
   await begin();
+  await checkWelcome();
+  await shot('10-bienvenida');
   await ask('Hola');
   await expect(idea).toBeVisible();
   await ask('Soy de Berazategui');
@@ -254,6 +263,7 @@ async function check(width) {
   await shot('08-controlada');
   await click('Solo esenciales');
   await click('Hablar con la asistente');
+  await checkWelcome();
   await expect(button('Dictar')).toHaveCount(0);
   await expect(page.locator('.dx')).toContainText('micrófono del teclado');
   await ask('Soy de Bernal');

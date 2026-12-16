@@ -77,7 +77,7 @@ html = """<!doctype html><html lang="es-AR"><head><meta charset="utf-8">
 html += bundle['css'] + '</style></head><body><script>' + v + '</script>'
 html += '<script type="application/octet-stream" id="dx-model">' + base64.b64encode(archive.getvalue()).decode() + '</script>'
 html += '<div id="root"></div><script>' + bundle['js'] + '</script>'
-info="""Voz sintética argentina Daniela, generada localmente con Piper y el modelo es_AR-daniela-high, entrenado por larcanio. Datos de OpenSLR 61 https://www.openslr.org/61/ con licencia CC BY-SA 4.0. Audios sintetizados y adaptados a MP3 para INMEJORA, disponibles bajo CC BY-SA 4.0 https://creativecommons.org/licenses/by-sa/4.0/. 
+info="""Voz sintética argentina Daniela, generada localmente con Piper y el modelo es_AR-daniela-high, entrenado por larcanio. Datos de OpenSLR 61 https://www.openslr.org/61/ con licencia CC BY-SA 4.0. Audios de INMEJORA adaptados a MP3 y bienvenida breve recortada en WAV, disponibles bajo CC BY-SA 4.0 https://creativecommons.org/licenses/by-sa/4.0/.
 Vosk ES 0.42 small (Alpha Cephei) y vosk-browser 0.0.8 (Ciaran O'Reilly), Apache 2.0. Cambios en el worker para lectura del modelo desde memoria, sin descarga ni caché de IndexedDB y notificación del último resultado.
 """+license_text.decode()
 html += '<details style="padding:10px 20px;color:#ccc;font:12px system-ui"><summary>Voz, motor de dictado y licencias</summary><pre style="white-space:pre-wrap;overflow-wrap:anywhere">'+info.replace('&','&amp;').replace('<','&lt;')+'</pre></details></body></html>'
