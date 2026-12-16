@@ -47,7 +47,7 @@
 .dx .dx-plan {
   display: block;
   width: min(68%, 310px);
-  height: clamp(92px, 19svh, 180px);
+  height: clamp(88px, 15svh, 158px);
   margin: 1vh auto 12px;
   color: var(--gold);
 }
@@ -393,11 +393,6 @@
 .dx .dx-tools small {
   white-space: nowrap;
 }
-.dx .dx-demo-note {
-  text-align: center;
-  margin: 16px auto;
-  max-width: 400px;
-}
 .dx .dx-audio {
   position: relative;
   cursor: pointer;
@@ -421,4 +416,53 @@
 .dx .dx-speech button {
   background: var(--gold);
   color: #17160f;
+}
+
+.dx .dx-scope,
+.dx .dx-zones,
+.dx .dx-phone {
+  display: grid;
+  gap: 10px;
+}
+.dx .dx-zones {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  margin-bottom: 16px;
+}
+.dx .dx-scope button,
+.dx .dx-zones button {
+  min-height: 52px;
+  border-radius: 13px;
+  font-size: 16px;
+}
+.dx .dx-zones button:last-child {
+  grid-column: 1 / -1;
+}
+.dx .dx-contact {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.dx .dx-phone {
+  grid-template-columns: 122px minmax(0, 1fr);
+}
+.dx .dx-phone select {
+  padding-inline: 8px;
+}
+.dx .dx-phone input {
+  min-width: 0;
+}
+.dx [aria-invalid='true'] {
+  border-color: #ffb8a8;
+}
+.dx #dx-contact-error {
+  margin: 6px 0;
+  font-size: 14px;
+}
+.dx details {
+  border-block: 1px solid var(--edge);
+  margin: 12px 0;
+  padding-block: 4px;
+}
+.dx details[open] {
+  padding-bottom: 16px;
 }

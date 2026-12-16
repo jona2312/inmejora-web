@@ -73,7 +73,7 @@ bundle = json.loads(subprocess.check_output(['node','-e',build]))
 html = """<!doctype html><html lang="es-AR"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline' 'unsafe-eval'; worker-src blob:; media-src data:; style-src 'unsafe-inline'; connect-src 'none'; form-action 'none'; base-uri 'none'">
-<title>INMEJORA · Diagnóstico</title><style>body{margin:0;background:#101110;}"""
+<title>INMEJORA · Diagnóstico v4 · Prueba privada</title><style>body{margin:0;background:#101110;}"""
 html += bundle['css'] + '</style></head><body><script>' + v + '</script>'
 html += '<script type="application/octet-stream" id="dx-model">' + base64.b64encode(archive.getvalue()).decode() + '</script>'
 html += '<div id="root"></div><script>' + bundle['js'] + '</script>'
