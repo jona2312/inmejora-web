@@ -21,7 +21,7 @@
     "src/hooks/useImageUpload.js": "3a11925ac23414714b72199558f99dcd2f9360357500c21f078238312569f70b",
     "tests/ci/gallery-review.test.mjs": "fb9e53326720f3da55f774f3289c97e33df10d264082650e65a1c288459ca184",
     "docs/product-core/GALLERY-REVIEW-CLOSURE.md": "9ca089f0822c63fc44d510e48ec69dc422a9fd40bd4e09207ee50f9913fb90c6",
-    "src/lib/projectCoreClient.js": "b3130b6ff185add3f39f818bfd04031c9145ed1fdefada1bcdd3f8c7a19ad077",
+    "src/lib/projectCoreClient.js": "19c64b6ba884fd2497910d7bfa924d5b5df624816211a0b7b1b10845786745c3",
     "src/utils/rendersAPI.js": "ac33b24b2f5b3f06efa5882e15cd37ff73aef292bbc3d80932c54cf80a2c0ed7",
     "src/components/renders/RenderGallerySection.jsx": "d4df93f434afc95a2ffad1105d7dc643debafadcefd38f02345185cfe5c6d788",
     "src/components/renders/RenderWizardContainer.jsx": "36d3e0031f61489837a70d86e0724af0523637181cb4a7b3c1db73583bc76479",
