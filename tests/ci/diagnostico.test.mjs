@@ -10,6 +10,12 @@ import {
   preparePhotos,
   services,
 } from '../../src/components/diagnostico/flow.js';
+import {
+  readPlanning,
+  investmentOptions,
+  startOptions,
+  monetary,
+} from '../../src/components/diagnostico/planning.js';
 import { locate, confirmPlace } from '../../src/components/diagnostico/localities.js';
 import { createProjectCoreClient, toLeadRequest } from '../../src/lib/projectCoreClient.js';
 
@@ -275,4 +281,89 @@ test('Zona de obra, subzona, alternativas y correcciones', () => {
   assert.deepEqual(project.measurements, { declared: '3 × 4 m' });
   assert.doesNotMatch(project.description, /12|m²/);
   assert.equal(lead({ ...ruta, locality: 'Bernal' }).locality, 'Bernal');
+});
+
+test('Planificación declarada en texto o dictado, sin conversión ni frases de cierre', () => {
+  for (const [phrase, expected] of [
+    ['Tengo hasta USD 3.500', { kind: 'limit', currency: 'USD', amount: '3.500' }],
+    ['unos 1.500.000 pesos', { kind: 'approximate', currency: 'ARS', amount: '1.500.000' }],
+    ['dispongo de ARS 900.000', { kind: 'defined', currency: 'ARS', amount: '900.000' }],
+    ['inversión de U$S 7.200', { kind: 'defined', currency: 'USD', amount: '7.200' }],
+    ['entre USD 3.000 y USD 5.000', { kind: 'range', currency: 'USD', amount: '3.000 y 5.000' }],
+    ['entre tres y cinco millones', { kind: 'range', amount: 'tres y cinco millones' }],
+    [
+      'dos millones quinientos mil pesos',
+      { kind: 'defined', amount: 'dos millones quinientos mil', currency: 'ARS' },
+    ],
+    ['treinta y cinco mil dólares', { kind: 'defined', currency: 'USD', amount: 'treinta y cinco mil' }],
+    ['un millón de pesos', { kind: 'defined', currency: 'ARS', amount: 'un millón' }],
+    ['Tengo 5000 dólares y 3 dormitorios', { kind: 'defined', currency: 'USD', amount: '5000' }],
+    ['no tengo presupuesto definido', { kind: 'guidance' }],
+    ['lo quiero hacer por etapas', { kind: 'stages' }],
+    ['prefiero hablar con un asesor', { kind: 'advisor' }],
+  ])
+    assert.deepEqual(readPlanning(phrase).investment, expected, phrase);
+  for (const phrase of [
+    'Quiero un presupuesto de una reforma en Bernal',
+    'Cocina 3 x 4, Ruta 2 km 42',
+    'Terminar en marzo',
+    'Me cotizaron USD 4.000',
+    'el mes que viene tengo que terminar la obra',
+  ])
+    assert.deepEqual(readPlanning(phrase), {}, phrase);
+  for (const detail of [
+    'en marzo',
+    'en el mes de abril',
+    'en un plazo de 3 meses',
+    'en dos meses',
+    'el 15 de mayo de 2027',
+    'la semana que viene',
+  ])
+    assert.deepEqual(readPlanning('empezar ' + detail).start, { kind: 'specific', detail });
+  assert.deepEqual(readPlanning('empezar en abril y terminar en mayo').start, {
+    kind: 'specific',
+    detail: 'en abril',
+  });
+  assert.equal(readPlanning('lo antes posible').start.kind, 'asap');
+  assert.equal(readPlanning('sin fecha').start.kind, 'flexible');
+});
+
+test('Planificación sin requisitos, sin cambiar precio, campaña, alcance, contacto ni consentimiento', () => {
+  const key = randomUUID();
+  const request = (changes) => toLeadRequest(lead({ ...draft, ...changes }, 'diagnostico'), key);
+  const original = request({});
+  assert.equal('planning' in original.project, false);
+  for (const kind of Object.keys(investmentOptions)) {
+    for (const window of Object.keys(startOptions)) {
+      for (const currency of ['ARS', 'USD']) {
+        const investment = { kind, ...(monetary(kind) ? { currency, amount: '2.400' } : {}) };
+        const start = { kind: window, ...(window === 'specific' ? { detail: 'en mayo' } : {}) };
+        const r = request({ planningEdits: { investment, start } });
+        assert.deepEqual(r.project.planning, { investment, start });
+        delete r.project.planning;
+        assert.deepEqual(r, original);
+      }
+    }
+  }
+  const edit = { text: text + ' en junio con USD 4000', scope: 'mejor en julio' };
+  assert.equal(request(edit).project.planning.start.detail, 'en julio');
+  assert.deepEqual(request({ ...edit, planningEdits: { investment: null } }).project.planning, {
+    start: { kind: 'specific', detail: 'en julio' },
+  });
+  assert.equal(
+    request({ ...edit, planningEdits: { investment: null, start: null } }).project.planning,
+    undefined,
+  );
+  const incomplete = {
+    investment: { kind: 'defined', amount: '  ' },
+    start: { kind: 'specific', detail: '' },
+  };
+  assert.deepEqual(request({ planningEdits: incomplete }).project.planning, {
+    investment: { kind: 'defined' },
+    start: { kind: 'specific' },
+  });
+  assert.equal(
+    request({ zonePlan: readPlanning('En Bernal, quiero empezar en junio') }).project.planning.start.detail,
+    'en junio',
+  );
 });

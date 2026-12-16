@@ -31,6 +31,8 @@ import {
 } from './flow';
 import { Dictate, Sound, prompts, useReadQuestions } from './Voice';
 import { locate, confirmPlace, mentions, zones } from './localities';
+import Planning, { PlanSummary } from './PlanningFields.jsx';
+import { projectPlanning, readPlanning } from './planning.js';
 import './diagnostico.css';
 
 const icons = [PaintRoller, Grid2X2, House, LampDesk, Trees, Wrench, Hammer, Ellipsis];
@@ -92,7 +94,7 @@ export default function Diagnostico({ demo = false }) {
   const title = useRef(null);
   const reform = talk && step === 'scope' && data.service?.title === 'Reformas generales';
   const prompt = {
-    idea: data.locality || lastStory ? 'work' : 'welcome',
+    idea: data.locality || data.priorPlan || lastStory ? 'work' : 'welcome',
     scope: reform ? 'renovation' : data.service?.question,
     place: hint ? (hint.city === 'Berazategui' ? 'confirm-bera' : 'confirm-quilmes') : 'zone',
     review: 'review',
@@ -152,6 +154,8 @@ export default function Diagnostico({ demo = false }) {
         const next = [data[key].trim(), value.trim()].filter(Boolean).join(' ');
         if (key === 'locality') {
           const found = locate(value, true);
+          const plan = readPlanning(value);
+          if (Object.keys(plan).length) update({ zonePlan: { ...data.zonePlan, ...plan } });
           if (found?.uncertain) return setHint({ ...found, field: key });
           if (found) return selectCity(found.city);
           setError('Elegí la zona abajo o escribila en Otra zona.');
@@ -223,9 +227,28 @@ export default function Diagnostico({ demo = false }) {
       !info.room &&
       !info.service.match &&
       !/\b(quiero|necesito|hacer|cambiar|colocar|instalar)\b/i.test(text);
-    if (found?.only || onlyZones) {
-      update({ text: '', service: null, scope: '' });
+    const spokenPlan = readPlanning(text);
+    // A customer can start with a budget or a date before describing the work.
+    const planningFirst =
+      !data.service &&
+      !info.service.match &&
+      !info.room &&
+      (spokenPlan.investment || spokenPlan.start) &&
+      /^(?:tengo |cuento con |mi presupuesto |dispongo de |quiero (?:invertir|empezar|arrancar) |me gustaría empezar |usd |ars )/i.test(
+        text,
+      ) &&
+      !/\b(?:para (?!empezar|arrancar)|hacer|construir|cambiar|colocar|instalar|necesito|quisiera)\b/i.test(
+        text,
+      );
+    if (found?.only || onlyZones || planningFirst) {
+      update({
+        text: '',
+        service: null,
+        scope: '',
+        ...(Object.keys(spokenPlan).length && { priorPlan: { ...data.priorPlan, ...spokenPlan } }),
+      });
       setLastStory('');
+      if (planningFirst && !found && !cities.length) return;
       if (found && !found.uncertain) return update({ locality: found.city });
       update({ locality: '' });
       setChoices(cities);
@@ -365,6 +388,7 @@ export default function Diagnostico({ demo = false }) {
       )}
     </details>
   );
+  const plan = projectPlanning(data);
   const summary = (
     <div className="dx-summary">
       <div>
@@ -410,6 +434,7 @@ export default function Diagnostico({ demo = false }) {
         )}
       </div>
       {data.measurements && <p>{data.measurements}</p>}
+      <PlanSummary {...plan} />
       {photos.length > 0 && <p>Fotos seleccionadas · {photos.length}</p>}
     </div>
   );
@@ -504,6 +529,7 @@ export default function Diagnostico({ demo = false }) {
               (talk ? (
                 <>
                   {data.locality && <p className="dx-bubble">Zona del trabajo · {data.locality}</p>}
+                  {data.priorPlan && <PlanSummary {...data.priorPlan} />}
                   {prompt === 'welcome' && <p>{prompts.welcome.text}</p>}
                   {demo && <small>Para dictar, abrí el archivo descargado en Chrome o Edge.</small>}
                   {dictate('text', 1750)}
@@ -692,6 +718,10 @@ export default function Diagnostico({ demo = false }) {
             {review && (
               <>
                 {summary}
+                <Planning
+                  plan={plan}
+                  change={(key, value) => update({ planningEdits: { ...data.planningEdits, [key]: value } })}
+                />
                 {extras}
                 {data.service.title === 'Reforma estructural' && (
                   <small>La viabilidad requiere una evaluación profesional.</small>
