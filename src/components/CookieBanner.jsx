@@ -2,13 +2,14 @@ import React, { useState, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Cookie } from 'lucide-react';
 import { Button } from '@/components/ui/button';
+import { readConsent, saveConsent, loadAnalytics } from '@/lib/analyticsConsent';
 
 const CookieBanner = () => {
   const [isVisible, setIsVisible] = useState(false);
 
   useEffect(() => {
     // Check if user has already made a choice
-    const consent = localStorage.getItem('inmejora_cookie_consent');
+    const consent = readConsent();
     if (!consent) {
       // Show banner after a short delay for better UX
       const timer = setTimeout(() => {
@@ -19,12 +20,13 @@ const CookieBanner = () => {
   }, []);
 
   const handleAcceptAll = () => {
-    localStorage.setItem('inmejora_cookie_consent', 'all');
+    saveConsent('all');
+    loadAnalytics();
     setIsVisible(false);
   };
 
   const handleEssentialOnly = () => {
-    localStorage.setItem('inmejora_cookie_consent', 'essential');
+    saveConsent('essential');
     setIsVisible(false);
   };
 

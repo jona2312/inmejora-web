@@ -126,13 +126,6 @@ const AsistenteIA = () => {
               </Button>
             </motion.div>
             
-            <div className="flex items-center gap-2 px-4 py-2 rounded-full bg-[#8B5CF6]/10 border border-[#8B5CF6]/30 text-[#8B5CF6] text-sm font-medium">
-              <span className="relative flex h-2 w-2">
-                <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-[#8B5CF6] opacity-75"></span>
-                <span className="relative inline-flex rounded-full h-2 w-2 bg-[#8B5CF6]"></span>
-              </span>
-              Atención manual activa. El asistente IA está en preparación.
-            </div>
           </div>
 
           <p className="text-gray-500 text-sm italic max-w-2xl text-center mt-8">

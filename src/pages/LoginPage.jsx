@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { motion } from 'framer-motion';
-import { Loader2, Mail, Lock, Star, Shield, Zap } from 'lucide-react';
+import { Loader2, Mail, Lock, Shield, Zap } from 'lucide-react';
 import { useAuth } from '@/contexts/InmejoraAuthContext';
 import { useToast } from '@/components/ui/use-toast';
 import { Button } from '@/components/ui/button';
@@ -50,7 +50,6 @@ const LoginPage = () => {
   const features = [
     { icon: Zap, text: "Renders con IA en minutos" },
     { icon: Shield, text: "Plataforma 100% segura" },
-    { icon: Star, text: "Más de 200 proyectos realizados" },
   ];
 
   return (
@@ -92,15 +91,6 @@ const LoginPage = () => {
               </div>
             ))}
           </div>
-        </div>
-
-        {/* Bottom testimonial */}
-        <div className="z-10 bg-[#141414] border border-[#2a2a2a] rounded-xl p-5">
-          <div className="flex gap-1 mb-2">
-            {[...Array(5)].map((_, i) => <Star key={i} className="w-4 h-4 fill-[#d4af37] text-[#d4af37]" />)}
-          </div>
-          <p className="text-gray-300 text-sm italic">"El render fue exactamente lo que imaginé. En 3 días tenía la vista previa de mi cocina nueva."</p>
-          <p className="text-gray-500 text-xs mt-2">— Marcela R., Lomas de Zamora</p>
         </div>
       </div>
 
