@@ -169,6 +169,61 @@ async function check(width) {
   await expect(page.locator('.dx-shell')).not.toContainText('+549');
   console.log(width, 'guiado, opcionales, autorización, silencio y ambos canales OK');
 
+  const investment = page.getByLabel('Inversión estimada');
+  const startWindow = page.getByLabel('Inicio estimado de obra');
+  const currency = page.getByLabel('Moneda');
+  await click('Probar otra vez');
+  await guided();
+  await click('Revisar pedido');
+  await expect(investment).toHaveValue('');
+  await expect(startWindow).toHaveValue('');
+  await investment.selectOption('range');
+  await currency.selectOption('ARS');
+  await page.getByLabel('Rango', { exact: true }).fill('1.500.000 a 2.000.000');
+  await startWindow.selectOption('one_to_three');
+  await expect(summary).toContainText('ARS · 1.500.000 a 2.000.000');
+  await expect(summary).toContainText('En 1 a 3 meses');
+  await shot('11-plan');
+  await investment.selectOption('stages');
+  await expect(currency).toHaveCount(0);
+  await expect(summary).not.toContainText('1.500.000');
+  await investment.selectOption('approximate');
+  await currency.selectOption('USD');
+  await name.fill('Prueba');
+  await phone.fill('11 0000 0000');
+  await consent.check();
+  await click(preview);
+  await expect(heading).toContainText('Simulación');
+  await expect(summary).toContainText('USD');
+  await click('Probar otra vez');
+  await click('Hablar con la asistente');
+  await ask('Tengo USD 4.500 y quiero empezar en abril');
+  await expect(heading).toHaveText('¿Qué te gustaría mejorar primero?');
+  await ask('Quiero pintar la cocina en Bernal');
+  await expect(investment).toHaveCount(0);
+  await expect(startWindow).toHaveCount(0);
+  await expect(summary).toContainText('USD · 4.500');
+  await expect(summary).toContainText('Inicio estimado · en abril');
+  await shot('12-conversacion');
+  await click('Editar inversión');
+  await investment.selectOption('advisor');
+  await click('Corregir lo que dije');
+  await ask('Quiero pintar la cocina en Bernal, con USD 4.500, en mayo');
+  await expect(summary).toContainText('Prefiero hablar con un asesor');
+  await expect(summary).toContainText('Inicio estimado · en mayo');
+  await click('Editar inicio de obra');
+  await startWindow.selectOption('');
+  await expect(summary).not.toContainText('Inicio estimado');
+  await begin();
+  await idea.fill('Tengo cinco mil dólares para arreglar la cocina en Hudson');
+  await click('Prefiero elegir opciones');
+  await click('Mantenimiento');
+  await click('Revisión general');
+  await expect(summary).toContainText('USD · cinco mil');
+  await expect(investment).toHaveCount(0);
+  await expect(startWindow).toHaveValue('');
+  console.log(width, 'planificación opcional, cambio de modo, correcciones y reinicio OK');
+
   await begin();
   await checkWelcome();
   await shot('10-bienvenida');
@@ -244,6 +299,8 @@ async function check(width) {
     for (const part of ['reformar la cocina', 'pintar las paredes y cambiar el piso', 'empezar en marzo'])
       await expect(summary).toContainText(part);
     console.log('Vosk', await summary.innerText());
+    await expect(summary).toContainText('Inicio estimado · en marzo');
+    await expect(startWindow).toHaveCount(0);
     await shot('06-dictado');
     await click('Corregir lo que dije');
     await ask((await idea.inputValue()) + ' de tarde');
@@ -296,6 +353,10 @@ async function check(width) {
   await expect(summary).toContainText('empezar en marzo');
   await expect(summary).toContainText('Bernal');
   await name.fill('Prueba');
+  await expect(startWindow).toHaveCount(0);
+  await investment.selectOption('limit');
+  await currency.selectOption('USD');
+  await page.getByLabel('Monto', { exact: true }).fill('2.500');
   await phone.fill('221 000 0000');
   await consent.check();
   await details.click();
@@ -320,6 +381,11 @@ async function check(width) {
   await expect(heading).toHaveText('Recibimos tu pedido');
   assert.equal(leads.length, 3);
   assert.deepEqual(leads[0].contact, { channel: 'whatsapp', name: 'Prueba', phone: '+5492210000000' });
+  assert.deepEqual(leads[0].project.planning, {
+    investment: { kind: 'limit', currency: 'USD', amount: '2.500' },
+    start: { kind: 'specific', detail: 'en marzo' },
+  });
+  assert.ok(!leads[0].project.description.includes('2.500'));
   assert.deepEqual(leads[0], leads[1]);
   assert.deepEqual(leads[1], leads[2]);
   assert.equal(photos.length, 2);

@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { declaredPlan } from './planning.js';
 import { locate } from './localities.js';
 
 export const services = [
@@ -183,7 +184,9 @@ export function lead(draft, attribution) {
     );
   if (locality.trim().length > 100 || scope.trim().length > 550)
     throw new Error('Revisá la extensión de la localidad y del detalle antes de enviar.');
+  const planning = declaredPlan(draft);
   return {
+    ...(Object.keys(planning).length && { planning }),
     name,
     consent,
     locality:

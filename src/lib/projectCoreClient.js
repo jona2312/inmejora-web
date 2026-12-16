@@ -65,7 +65,8 @@ export function toLeadRequest(values, key) {
     schema_version: 'lead.v1', idempotency_key: key,
     source: {channel: 'web', path: quote ? '/' : '/contacto', campaign: quote ? values.campaign || null : null},
     project: {category: values.category || 'consulta', locality: values.locality.trim(), zone: null, property_type: 'otro', room: values.room?.trim() || null,
-      measurements: values.measurements?.trim() ? {declared:values.measurements.trim()} : null, description: values.message.trim()},
+      measurements: values.measurements?.trim() ? {declared:values.measurements.trim()} : null, description: values.message.trim(),
+      ...(quote && values.planning ? {planning:values.planning} : {})},
     preferences: {materials: values.materials?.trim() || null, style: null}, attachment_refs: [], intent: quote ? 'cotizacion' : 'asesoria',
     contact: quote && values.phone
       ? {name: values.name.trim(), channel: 'whatsapp', phone: values.phone}
