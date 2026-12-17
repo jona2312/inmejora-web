@@ -1,7 +1,7 @@
 import React from 'react';
 import { motion } from 'framer-motion';
 import { ArrowDown, ArrowRight } from 'lucide-react';
-import HeroVideo from './HeroVideo';
+import HeroBeforeAfter from './HeroBeforeAfter';
 import CTAButton from '@/components/CTAButton';
 
 const Hero = () => {
@@ -19,9 +19,9 @@ const Hero = () => {
 
   return (
     <section id="inicio" className="relative h-screen w-full flex flex-col items-center justify-center overflow-hidden">
-      <HeroVideo />
+      <HeroBeforeAfter />
 
-      <div className="relative z-20 container mx-auto px-4 flex flex-col items-center justify-center h-full text-center">
+      <div className="relative z-20 container mx-auto px-4 pb-12 sm:pb-0 flex flex-col items-center justify-center h-full text-center">
         
         <motion.div
           initial={{ opacity: 1, scale: 1 }}
@@ -40,7 +40,7 @@ const Hero = () => {
             </span>
           </div>
           <h1 className="text-white text-lg md:text-2xl font-medium max-w-2xl mx-auto drop-shadow-lg leading-snug">
-            Visualizá tu reforma antes de hacerla.<br className="hidden md:block"/> Renders con IA desde tu celular.
+            Diseñamos y reformamos tu espacio.<br className="hidden md:block"/> Miralo terminado antes de empezar.
           </h1>
         </motion.div>
 
