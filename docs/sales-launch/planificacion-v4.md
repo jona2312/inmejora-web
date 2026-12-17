@@ -8,3 +8,8 @@ En revisión, conservar la inversión y el inicio que el cliente haya declarado 
 El CRM guarda el plan en el proyecto de la consulta original y devuelve la información comercial al operador autorizado. La moneda identifica lo declarado. No se convierte, calcula ni usa para evaluar la elegibilidad. El plazo es una preferencia de inicio, no una reserva ni el reloj de revisión comercial. La clasificación y la derivación son sugerencias internas sujetas a revisión.
 
 Aceptar solo si se prueba la omisión, el cambio de modo, la corrección, el reintento y la consulta de la ficha con aislamiento entre proyectos. Usar datos sintéticos y servicios locales. No desplegar, fusionar ni activar integraciones.
+
+## Preferencia de pago V4
+En la rama codex/pagos-combinados-v4-qa sobre la PR #47 se agrega project.planning.payment. Los ocho valores opcionales son cash, transfer, debit, credit, installments, mixed, financing y advisor. Una declaración reconocida en el relato se resume sin volver a preguntarla. En revisión se puede corregir o quitar. Si no hay una preferencia clara, la selección queda abierta.
+
+El pedido de cotización funciona con cualquier elección o sin ella. No se capturan datos bancarios, importes de cobro ni tarjetas. El tarifario de QA y el cálculo por obra pertenecen al CRM sobre su PR #167. Validar las dos ramas juntas antes de promover el contrato. El HTML de demostración usa envío simulado y no persiste consultas en el CRM.

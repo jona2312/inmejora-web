@@ -158,12 +158,33 @@ function readStart(s, original) {
   if (last && last[0].length <= 80)
     return { kind: 'specific', detail: original.slice(last.index, last.index + last[0].length) };
 }
+export const paymentOptions = {"cash":"Efectivo","transfer":"Transferencia bancaria","debit":"Tarjeta de débito","credit":"Tarjeta de crédito","installments":"Tarjeta de crédito en cuotas","mixed":"Pago combinado","financing":"Quiero conocer las alternativas de financiación","advisor":"Prefiero conversarlo con un asesor"};
+
+// Recognize preferences only. Never derive settlement instructions or an amount.
+function paymentPreference(s) {
+  const part=s.split(/\b(?:perdon|mejor dicho|en realidad|me corrijo)\b/).at(-1);
+  const positive = part.replace(/\b(?:sin |no (?:quiero |puedo )?(?:pagar )?(?:en |con )?)(?:tarjeta de )?(?:credito|debito|cuotas|efectivo|transferencia|financiacion|pago combinado|pago mixto)\b/g, '');
+  if (/\b(?:pago combinado|combinar (?:medios|pagos)|pago mixto)\b/.test(positive)) return 'mixed';
+  if (/\b(?:parte|mitad|resto)\b/.test(positive) && /\btarjeta\b/.test(positive) && /\b(?:efectivo|transferencia)\b/.test(positive) && !/\bo\b/.test(positive)) return 'mixed';
+  const matches=[];
+  if (/\b(?:efectivo|cash)\b/.test(positive)) matches.push('cash');
+  if (/\b(?:transferencias?|transferir)\b/.test(positive)) matches.push('transfer');
+  if (/\bdebito\b/.test(positive)) matches.push('debit');
+  if (/\bcuotas?\b/.test(positive) && /\b(?:credito|tarjeta)\b/.test(positive)) matches.push('installments');
+  else if (/\b(?:tarjeta (?:de )?credito|con credito)\b/.test(positive)) matches.push('credit');
+  if (matches.length>1) return /\bo\b/.test(positive) ? undefined : 'mixed';
+  if (matches.length) return matches[0];
+  if (/\b(?:financiar|financiacion|financiamiento|en cuotas)\b/.test(positive)) return 'financing';
+  if (/\b(?:pago|pagar|pagos)\b/.test(positive) && /\basesor(?:a)?\b/.test(positive)) return 'advisor';
+}
 export function readPlanning(text = '') {
   const original = text.normalize('NFC').replace(/\s+/g, ' ');
   const s = fold(original);
-  const investment = readInvestment(s, original);
+  const investment = /\b(?:pago|pagar|pagos)\b/.test(s) && /\basesor(?:a)?\b/.test(s) && !/presupuesto|inversion/.test(s)
+    ? undefined : readInvestment(s, original);
   const start = readStart(s, original);
-  return { ...(investment && { investment }), ...(start && { start }) };
+  const payment = paymentPreference(s);
+  return { ...(investment && { investment }), ...(start && { start }), ...(payment && {payment}) };
 }
 
 // Recompute on story edits. Explicit selections (including clearing a field) win independently.
@@ -172,8 +193,9 @@ export function projectPlanning({ text, scope, priorPlan, zonePlan, planningEdit
 }
 
 export function declaredPlan(data) {
-  const { investment, start } = projectPlanning(data);
+  const { investment, start, payment } = projectPlanning(data);
   const plan = {};
+  if (payment) plan.payment=payment;
   if (investment) {
     const { kind, currency, amount } = investment;
     plan.investment = { kind };

@@ -367,3 +367,25 @@ test('Planificación sin requisitos, sin cambiar precio, campaña, alcance, cont
     'en junio',
   );
 });
+
+test('Preferencia opcional de pago en ambos recorridos, sin precios ni órdenes', () => {
+  for (const [phrase, payment] of [
+    ['en efectivo','cash'],['por transferencia bancaria','transfer'],['con tarjeta de débito','debit'],
+    ['con tarjeta de crédito','credit'],['con tarjeta de crédito sin cuotas','credit'],
+    ['parte por transferencia y el resto con tarjeta','mixed'],['con tarjeta en tres cuotas','installments'],
+    ['una parte en efectivo y el resto con tarjeta de crédito','mixed'],['pago combinado','mixed'],
+    ['quiero conocer las alternativas de financiación','financing'],['prefiero hablar del pago con un asesor','advisor']
+  ]) {
+    const request = toLeadRequest(lead({...draft,text:text+' '+phrase}, 'diagnostico'),randomUUID());
+    assert.deepEqual(request.project.planning,{payment},phrase);
+    assert.equal(request.intent,'cotizacion');
+    assert.equal(request.price,undefined);
+    assert.equal(readPlanning(phrase).payment,payment);
+    assert.deepEqual(lead({...draft,planningEdits:{payment}},'diagnostico').planning,{payment});
+  }
+  assert.equal(readPlanning('no quiero pagar en efectivo').payment,undefined);
+  assert.equal(readPlanning('una parte de la cocina y otra parte del living').payment,undefined);
+  assert.equal(readPlanning('no quiero pago combinado').payment,undefined);
+  assert.equal(readPlanning('efectivo o transferencia').payment,undefined);
+  assert.equal(lead({...draft,scope:'pagar con tarjeta de débito',planningEdits:{payment:null}},'diagnostico').planning,undefined);
+});

@@ -233,8 +233,8 @@ export default function Diagnostico({ demo = false }) {
       !data.service &&
       !info.service.match &&
       !info.room &&
-      (spokenPlan.investment || spokenPlan.start) &&
-      /^(?:tengo |cuento con |mi presupuesto |dispongo de |quiero (?:invertir|empezar|arrancar) |me gustaría empezar |usd |ars )/i.test(
+      (spokenPlan.investment || spokenPlan.start || spokenPlan.payment) &&
+      /^(?:tengo |cuento con |mi presupuesto |dispongo de |(?:prefiero|quiero) (?:pagar|invertir|empezar|arrancar) |me gustaría empezar |usd |ars )/i.test(
         text,
       ) &&
       !/\b(?:para (?!empezar|arrancar)|hacer|construir|cambiar|colocar|instalar|necesito|quisiera)\b/i.test(

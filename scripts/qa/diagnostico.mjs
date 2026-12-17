@@ -183,6 +183,10 @@ async function check(width) {
   await startWindow.selectOption('one_to_three');
   await expect(summary).toContainText('ARS · 1.500.000 a 2.000.000');
   await expect(summary).toContainText('En 1 a 3 meses');
+  const payment=page.getByLabel('¿Cómo te gustaría pagar tu proyecto?');
+  await expect(payment).toHaveValue('');
+  await payment.selectOption('mixed');
+  await expect(summary).toContainText('Preferencia de pago · Pago combinado');
   await shot('11-plan');
   await investment.selectOption('stages');
   await expect(currency).toHaveCount(0);
@@ -197,20 +201,25 @@ async function check(width) {
   await expect(summary).toContainText('USD');
   await click('Probar otra vez');
   await click('Hablar con la asistente');
-  await ask('Tengo USD 4.500 y quiero empezar en abril');
+  await ask('Tengo USD 4.500 y quiero empezar en abril, quiero pagar con tarjeta de crédito en cuotas');
   await expect(heading).toHaveText('¿Qué te gustaría mejorar primero?');
   await ask('Quiero pintar la cocina en Bernal');
   await expect(investment).toHaveCount(0);
   await expect(startWindow).toHaveCount(0);
   await expect(summary).toContainText('USD · 4.500');
   await expect(summary).toContainText('Inicio estimado · en abril');
+  await expect(payment).toHaveCount(0);
+  await expect(summary).toContainText('Preferencia de pago · Tarjeta de crédito en cuotas');
   await shot('12-conversacion');
+  await click('Editar forma de pago');
+  await payment.selectOption('transfer');
   await click('Editar inversión');
   await investment.selectOption('advisor');
   await click('Corregir lo que dije');
   await ask('Quiero pintar la cocina en Bernal, con USD 4.500, en mayo');
   await expect(summary).toContainText('Prefiero hablar con un asesor');
   await expect(summary).toContainText('Inicio estimado · en mayo');
+  await expect(summary).toContainText('Preferencia de pago · Transferencia bancaria');
   await click('Editar inicio de obra');
   await startWindow.selectOption('');
   await expect(summary).not.toContainText('Inicio estimado');
@@ -357,6 +366,7 @@ async function check(width) {
   await investment.selectOption('limit');
   await currency.selectOption('USD');
   await page.getByLabel('Monto', { exact: true }).fill('2.500');
+  await payment.selectOption('financing');
   await phone.fill('221 000 0000');
   await consent.check();
   await details.click();
@@ -382,6 +392,7 @@ async function check(width) {
   assert.equal(leads.length, 3);
   assert.deepEqual(leads[0].contact, { channel: 'whatsapp', name: 'Prueba', phone: '+5492210000000' });
   assert.deepEqual(leads[0].project.planning, {
+    payment:'financing',
     investment: { kind: 'limit', currency: 'USD', amount: '2.500' },
     start: { kind: 'specific', detail: 'en marzo' },
   });

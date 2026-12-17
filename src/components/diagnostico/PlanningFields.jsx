@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
-import { investmentOptions, startOptions, monetary } from './planning.js';
+import { investmentOptions, startOptions, monetary, paymentOptions } from './planning.js';
 
-export function PlanSummary({ investment, start }) {
+export function PlanSummary({ investment, start, payment }) {
   return (
     <>
       {investment && (
@@ -13,12 +13,14 @@ export function PlanSummary({ investment, start }) {
         </p>
       )}
       {start && <p>Inicio estimado · {start.detail || startOptions[start.kind]}</p>}
+      {payment && <p>Preferencia de pago · {paymentOptions[payment]}</p>}
     </>
   );
 }
 
 export default function Planning({ plan, change }) {
-  const { investment, start } = plan;
+  const { investment, start, payment } = plan;
+  const [editPayment,setEditPayment]=useState(!payment);
   const [editInvestment, setEditInvestment] = useState(!investment);
   const [editStart, setEditStart] = useState(!start);
   const amounts = monetary(investment?.kind);
@@ -116,6 +118,13 @@ export default function Planning({ plan, change }) {
           Editar inicio de obra
         </button>
       )}
+      {editPayment ? <label>¿Cómo te gustaría pagar tu proyecto? <small>Opcional</small>
+        <select value={payment || ''} onChange={e=>change('payment',e.target.value || null)}>
+          <option value="">Sin indicar</option>
+          {Object.entries(paymentOptions).map(([key,label])=><option key={key} value={key}>{label}</option>)}
+        </select>
+        <small>Es solo una preferencia. El equipo revisará las alternativas disponibles.</small>
+      </label> : <button type="button" className="dx-link" onClick={()=>setEditPayment(true)}>Editar forma de pago</button>}
     </section>
   );
 }
