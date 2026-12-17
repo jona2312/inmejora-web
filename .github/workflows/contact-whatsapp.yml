@@ -1,0 +1,80 @@
+name: Contact WhatsApp
+
+on:
+  push:
+    branches: [main, fix/commercial-whatsapp-6429]
+    paths:
+      - .env.example
+      - .github/workflows/contact-whatsapp.yml
+      - Dockerfile
+      - index.html
+      - package-lock.json
+      - package.json
+      - src/components/AIAssistantModal.jsx
+      - src/components/AIAssistantPath.jsx
+      - src/components/ContactModal.jsx
+      - src/components/Contacto.jsx
+      - src/components/Footer.jsx
+      - src/components/ManualQuoterPath.jsx
+      - src/components/RegistrationSection.jsx
+      - src/components/ServiceModal.jsx
+      - src/components/WhatsAppButton.jsx
+      - src/components/catalog/ProductDetailModal.jsx
+      - src/components/checkout/ErrorModal.jsx
+      - src/components/renders/ComingSoonBanner.jsx
+      - src/config/contact.js
+      - src/hooks/useChatLogic.js
+      - src/hooks/useLeadRegistration.js
+      - src/pages/ContactoPage.jsx
+      - src/utils/presupuestoApi.js
+      - src/utils/whatsappUtils.js
+      - tests/contact-whatsapp-build.test.mjs
+      - tests/contact-whatsapp.test.mjs
+      - vite.config.js
+  pull_request:
+    paths:
+      - .env.example
+      - .github/workflows/contact-whatsapp.yml
+      - Dockerfile
+      - index.html
+      - package-lock.json
+      - package.json
+      - src/components/AIAssistantModal.jsx
+      - src/components/AIAssistantPath.jsx
+      - src/components/ContactModal.jsx
+      - src/components/Contacto.jsx
+      - src/components/Footer.jsx
+      - src/components/ManualQuoterPath.jsx
+      - src/components/RegistrationSection.jsx
+      - src/components/ServiceModal.jsx
+      - src/components/WhatsAppButton.jsx
+      - src/components/catalog/ProductDetailModal.jsx
+      - src/components/checkout/ErrorModal.jsx
+      - src/components/renders/ComingSoonBanner.jsx
+      - src/config/contact.js
+      - src/hooks/useChatLogic.js
+      - src/hooks/useLeadRegistration.js
+      - src/pages/ContactoPage.jsx
+      - src/utils/presupuestoApi.js
+      - src/utils/whatsappUtils.js
+      - tests/contact-whatsapp-build.test.mjs
+      - tests/contact-whatsapp.test.mjs
+      - vite.config.js
+
+jobs:
+  test:
+    name: source + production bundle
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Source tests (no install)
+        run: node --test tests/contact-whatsapp.test.mjs
+      - name: Install (matches production Dockerfile)
+        run: npm install --legacy-peer-deps
+      - name: Production build destination test
+        run: node --test tests/contact-whatsapp-build.test.mjs
+        env:
+          VITE_COMMERCIAL_WHATSAPP: "5491139066429"
