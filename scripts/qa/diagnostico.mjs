@@ -120,6 +120,7 @@ async function check(width) {
   };
   const guided = async () => {
     await click('Comenzar diagnóstico');
+    await shot('13-servicios');
     await click('Pintura');
     await expect(heading).toHaveText('¿Cómo están las superficies?');
     await click('Necesitan reparación');
@@ -131,6 +132,8 @@ async function check(width) {
   const preview = 'Ver pedido de prueba';
   await page.goto(demoURL);
   await expect(button('Hablar con la asistente')).toBeInViewport({ ratio: 1 });
+  await expect(page.locator('.dx-plan')).toBeVisible();
+  await expect(button('Comenzar diagnóstico')).toBeInViewport({ ratio: 1 });
   await shot('01-inicio');
   await guided();
   await details.click();
@@ -187,6 +190,11 @@ async function check(width) {
   await expect(payment).toHaveValue('');
   await payment.selectOption('mixed');
   await expect(summary).toContainText('Preferencia de pago · Pago combinado');
+  const [projectBox, contactBox] = await Promise.all(
+    ['.dx-project', '.dx-customer'].map((selector) => page.locator(selector).boundingBox()),
+  );
+  if (width === 390) expect(contactBox.y).toBeGreaterThanOrEqual(projectBox.y + projectBox.height);
+  else expect(contactBox.x).toBeGreaterThanOrEqual(projectBox.x + projectBox.width);
   await shot('11-plan');
   await investment.selectOption('stages');
   await expect(currency).toHaveCount(0);

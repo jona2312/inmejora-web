@@ -54,20 +54,91 @@ const blank = {
 };
 const steps = ['idea', 'scope', 'place', 'review'];
 
+// Axonometric drawing. The two wall planes share the same rise as the deck.
 function Blueprint() {
   return (
-    <svg className="dx-plan" viewBox="0 0 300 175" fill="none" aria-hidden="true">
-      <g stroke="currentColor" strokeLinejoin="round">
-        <path
-          opacity=".28"
-          strokeDasharray="3 4"
-          d="M4 75H296M44 3V170M250 12V166M13 133H298M117 0V160M0 102H300"
-        />
-        <path d="M20 135L20 77L117 22L215 77V135M10 76L117 15L223 75M117 22L117 135M0 135H300M158 43L250 43L288 74V135M215 77H288M42 135V81L117 38L192 81V135" />
-        <path fill="currentColor" opacity=".15" d="M44 82L115 41V134H44Z" />
-        <path d="M43 81H192M81 134V81M155 134V81M225 134V91H277V134M250 91V134M32 144H279M28 140L36 148M275 140L283 148" />
-        <path strokeWidth="2" d="M9 76L117 15L223 75M20 135H288" />
+    <svg className="dx-plan" viewBox="0 -48 758 555" fill="none" aria-hidden="true">
+      <defs>
+        <linearGradient id="dx-glass" x2="0.2" y2="1">
+          <stop stopColor="#303e38" />
+          <stop offset=".72" stopColor="#926837" />
+          <stop offset="1" stopColor="#edbd73" />
+        </linearGradient>
+        <linearGradient id="dx-roof" x2="1" y2="1">
+          <stop stopColor="#47564b" /><stop offset=".6" stopColor="#25332d" /><stop offset="1" stopColor="#162320" />
+        </linearGradient>
+        <radialGradient id="dx-sun">
+          <stop stopColor="#f6cf80" stopOpacity=".26" /><stop offset="1" stopColor="#f6cf80" stopOpacity="0" />
+        </radialGradient>
+        <pattern id="dx-slats" width="7" height="8" patternUnits="userSpaceOnUse">
+          <path d="M1 0V8" stroke="#bfaa75" strokeWidth="1.4" opacity=".65" />
+        </pattern>
+        <g id="dx-tree" stroke="#afa474" strokeWidth="1.2" strokeLinecap="round">
+          <path d="M0 0V-151M0-14L-13-30M0-27L14-46M0-41L-14-60M0-53L12-72M0-65L-9-81M0-77L11-95M0-90L-8-107M0-112L6-125" />
+          <path d="M0-12Q-28-16-14-67Q-12-111 0-156Q9-128 14-72Q30-13 0-12Z" opacity=".72" />
+        </g>
+        <g id="dx-tick" stroke="#e2c184" strokeWidth="1.25"><path d="M-6 0H6M0-6V6"/></g>
+      </defs>
+      <circle cx="555" cy="78" r="177" fill="url(#dx-sun)" />
+      <circle cx="555" cy="78" r="54" fill="#f2cb85" opacity=".88" />
+      <g stroke="#b9b596" strokeWidth=".9" opacity=".32" strokeDasharray="5 6">
+        <path d="M26 166H735M27 306H736M75 382H695M109 55V424M235 6V438M361 65V477M563 15V458M701 142V437M39 144L730 352M26 273L667 466M156 456L727 248M47 211L673-17" />
       </g>
+      <g opacity=".75"><use href="#dx-tick" x="109" y="55"/><use href="#dx-tick" x="701" y="166"/><use href="#dx-tick" x="361" y="477"/></g>
+      <g opacity=".72">
+        <use href="#dx-tree" transform="translate(605 261) scale(.94 1.12)" />
+        <use href="#dx-tree" transform="translate(636 274) scale(.75 .83)" />
+        <use href="#dx-tree" transform="translate(667 259) scale(.94 1.29)" />
+      </g>
+      <g stroke="#e1c58c" strokeWidth="1.45" strokeLinejoin="round" strokeLinecap="round">
+        <path d="M22 327L409 185L741 353L477 452Z" fill="#26322c" strokeOpacity=".32"/>
+        <path d="M30 325L499 467L730 382M60 343L499 476L689 406M11 348L445 480M101 396L379 481M631 446L720 413" strokeOpacity=".46" />
+        <path d="M110 306L361 382L562 308L311 232Z" fill="#171d1a"/>
+        <path d="M361 382L563 308V168L361 242Z" fill="#18241f"/>
+        <path d="M361 382L563 308V168L361 242Z" fill="url(#dx-slats)" />
+        <g transform="matrix(1 -.366 0 1 361 382)">
+          <path d="M16-127H186V-86H16Z" fill="url(#dx-glass)"/>
+          <path d="M37-127V-86M83-127V-86M105-127V-86M155-127V-86M18-75H186" />
+        </g>
+        <g transform="matrix(1 .302 0 1 109 306)">
+          <path d="M0 0V-140L126-272L252-140V0Z" fill="#182420"/>
+          <path d="M10-6V-136L126-256L242-136V-6Z" fill="url(#dx-glass)" />
+          <path d="M12-121L126-242L240-121M126-244V-97M11-92H241M47-173V-92M86-215V-92M165-215V-92M204-174V-92M12-134H240" />
+          <path d="M11-87H241V-77H11Z" fill="#15231e"/>
+          <path fill="#1f2d24" d="M12-6V-76H51V-6M188-6V-76H241V-6" />
+          <path fill="url(#dx-slats)" stroke="none" d="M12-6V-76H51V-6M188-6V-76H241V-6" />
+          <path d="M126-77V-58M113-54L121-60H131L139-54Z" fill="#ffe0a2" stroke="#f9d693" />
+          <g fill="#19231e" stroke="#1e2822" strokeWidth="2">
+            <path d="M96-29H157V-25H96ZM103-25V-8M150-25V-8M90-32V-19H105M91-19V-7M164-32V-19H149M162-19V-7"/>
+            <path d="M67-8V-40M67-24Q49-32 57-44Q67-38 67-24M68-27Q69-43 80-44Q80-34 68-27M60-21H74L72-8H62Z"/>
+          </g>
+          <path d="M83-76V-6M174-76V-6M11-5H241" strokeWidth="3" stroke="#202820" />
+          <path d="M-15 0H267V8H-15Z" fill="#3e4332"/>
+        </g>
+        <path d="M235 68L437-6L578 184L376 258Z" fill="url(#dx-roof)" />
+        {Array.from({ length: 16 }, (_, i) => (
+          <path key={i} d="M235 68L376 258" transform={`translate(${(i+1)*11.88} -${(i+1)*4.35})`} opacity=".46" strokeWidth=".9"/>
+        ))}
+        <path d="M94 173L235 68L376 258V267L235 80L94 182Z" fill="#c9a56d" stroke="#ffdf9d"/>
+        <path d="M376 258L578 184V193L376 267Z" fill="#27322a" />
+        <path d="M392 272L531 221L705 274L566 325Z" fill="url(#dx-roof)" />
+        <path d="M403 271L532 225L692 274L565 320Z" strokeOpacity=".5"/>
+        <path d="M400 367V287L561 335V416Z" fill="url(#dx-glass)" />
+        <path d="M561 416L696 367V285L561 335Z" fill="#16231e" />
+        <path d="M561 416L696 367V285L561 335Z" fill="url(#dx-slats)"/>
+        <path d="M578 397L578 347L676 311V361Z" fill="#253229"/>
+        <path d="M390 384L565 437L712 383V377L565 431L390 378ZM392 272L566 325L705 274V287L566 338L392 285Z" fill="#2e3930"/>
+        <path d="M400 294L561 343M400 360L561 409M422 293V373M473 308V389M522 323V403M562 337V416" strokeWidth="3" stroke="#1d2c24"/>
+        <path d="M386 382L565 436M540 433L566 441L691 395" strokeOpacity=".65"/>
+        <g strokeOpacity=".75" strokeWidth="1">
+          {Array.from({length: 6}, (_, i) => <path key={i} d="M105 327L354 402L393 388" transform={`translate(${-i*6} ${i*3.4})`}/>)}
+        </g>
+      </g>
+      <use href="#dx-tree" transform="translate(64 321) scale(1.12 1.34)" />
+      <use href="#dx-tree" transform="translate(92 327) scale(.76 .94)" />
+      <use href="#dx-tree" transform="translate(378 396) scale(.76 .7)" />
+      <use href="#dx-tree" transform="translate(396 397) scale(.51 .5)" />
+      <path d="M116 399L362 473M112 393L120 405M358 467L366 479M727 268V380M723 272L731 264M723 384L731 376" stroke="#cdb580" opacity=".7" />
     </svg>
   );
 }
@@ -100,7 +171,7 @@ export default function Diagnostico({ demo = false }) {
     review: 'review',
   }[step];
   const question = {
-    start: 'Empecemos por entenderte',
+    start: <>Empecemos por <em>entenderte.</em></>,
     idea: talk ? (prompt === 'welcome' ? 'Contame tu idea' : prompts.work.text) : '¿Qué querés hacer?',
     scope: reform ? 'Reformas generales' : data.service?.question,
     place: prompts[prompt]?.text,
@@ -439,11 +510,14 @@ export default function Diagnostico({ demo = false }) {
     </div>
   );
   return (
-    <section className="dx" data-clarity-mask="true" aria-label="Diagnóstico del proyecto">
+    <section className="dx" data-stage={step} data-clarity-mask="true" aria-label="Diagnóstico del proyecto">
       <div className="dx-shell">
         {demo && (
           <header>
             <strong>
+              <svg viewBox="0 0 38 34" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
+                <path d="M2 32V15L19 2L36 15V32M9 32V18L19 10L29 18V32M16 32V21L19 19L22 21V32"/>
+              </svg>
               IN<span>MEJORA</span>
             </strong>
             <small>DEMO · SIN ENVÍOS</small>
@@ -477,13 +551,11 @@ export default function Diagnostico({ demo = false }) {
         {step === 'start' && <Blueprint />}
         <h1 tabIndex="-1" ref={title}>
           {question}
-          {step === 'start' && <span>.</span>}
         </h1>
         {step === 'start' && (
           <>
-            <p>
-              ¿Qué querés mejorar en tu casa o negocio? Desde pintar un ambiente hasta una reforma completa,
-              te acompañamos con el diseño, el presupuesto y la obra.
+            <p className="dx-intro">
+              ¿Qué querés mejorar en tu casa o negocio? Te acompañamos con el diseño, el presupuesto y la obra.
             </p>
             <button className="dx-choice primary" onClick={() => start(false)}>
               <ListChecks />
@@ -716,7 +788,8 @@ export default function Diagnostico({ demo = false }) {
               </>
             )}
             {review && (
-              <>
+              <div className="dx-review">
+                <div className="dx-project">
                 {summary}
                 <Planning
                   plan={plan}
@@ -726,6 +799,9 @@ export default function Diagnostico({ demo = false }) {
                 {data.service.title === 'Reforma estructural' && (
                   <small>La viabilidad requiere una evaluación profesional.</small>
                 )}
+                </div>
+                <div className="dx-customer">
+                <h2>Datos de contacto</h2>
                 <label>
                   ¿Cómo te llamás?
                   <input
@@ -833,7 +909,8 @@ export default function Diagnostico({ demo = false }) {
                 <small>
                   El equipo revisará el trabajo antes de cotizar. No se confirma una visita ni un precio.
                 </small>
-              </>
+                </div>
+              </div>
             )}
             {error && <p role="alert">{error}</p>}
             {index >= 0 && !hint && (index > 0 || talk) ? (
