@@ -8,6 +8,7 @@ import { Textarea } from '@/components/ui/textarea';
 import { Label } from '@/components/ui/label';
 import { Mail, Phone, MapPin, Send } from 'lucide-react';
 import { useToast } from '@/components/ui/use-toast';
+import { phoneDisplay } from '@/config/contact';
 
 const ContactoPage = () => {
   const { toast } = useToast();
@@ -61,7 +62,7 @@ const ContactoPage = () => {
                 </div>
                 <div>
                   <h3 className="font-medium text-lg">Teléfono / WhatsApp</h3>
-                  <p className="text-gray-400">+54 9 11 5830-0611</p>
+                  <p className="text-gray-400">{phoneDisplay()}</p>
                 </div>
               </div>
 

@@ -3,6 +3,7 @@ import { motion, AnimatePresence } from 'framer-motion';
 import { X, Phone, Mail, MapPin, ExternalLink } from 'lucide-react';
 import { useContactModal } from '@/contexts/ContactModalContext';
 import { cn } from '@/lib/utils';
+import { openWhatsapp } from '@/config/contact';
 
 const ContactModal = () => {
   const { isContactModalOpen, closeContactModal } = useContactModal();
@@ -13,7 +14,7 @@ const ContactModal = () => {
       label: 'WhatsApp',
       subtext: 'Respuesta inmediata',
       icon: Phone,
-      action: () => window.open('https://wa.me/5491158300611', '_blank'),
+      action: () => openWhatsapp(undefined, { point: 'Ventana de contacto' }),
       isLink: true
     },
     {
