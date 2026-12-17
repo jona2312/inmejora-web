@@ -59,11 +59,30 @@ export function localCoreEnabled(env = import.meta.env ?? {}, location = globalT
     location?.protocol === 'http:' && location?.hostname === '127.0.0.1') ||
     (env.PROD === true && env.MODE === 'project-core-controlled' && location?.protocol === 'https:');
 }
+// First tagged landing in this page's lifetime. Never persist query strings or click IDs.
+export function validatedUtm(search) {
+  if (!search) return {};
+  const params = new URLSearchParams(search);
+  const fields = {};
+  for (const key of ['utm_source', 'utm_medium', 'utm_campaign', 'utm_content']) {
+    const values = params.getAll(key);
+    if (values.length !== 1) continue;
+    const value = values[0];
+    if (!/^[a-z][a-z0-9_-]{0,59}$/i.test(value) || /\d{7}/.test(value)) continue;
+    if (key === 'utm_source' && !/^(instagram|ig|facebook|fb|meta|whatsapp|wa|google|google_business|maps|web)$/i.test(value)) continue;
+    fields[key] = value;
+  }
+  return fields;
+}
+const landing = validatedUtm(globalThis.location?.search || '');
+
 export function toLeadRequest(values, key) {
   const quote = values.intent === 'cotizacion';
+  const tags = Object.keys(landing).length ? landing : validatedUtm(globalThis.location?.search || '');
   return {
     schema_version: 'lead.v1', idempotency_key: key,
-    source: {channel: 'web', path: quote ? '/' : '/contacto', campaign: quote ? values.campaign || null : null},
+    source: {channel: 'web', path: quote ? '/' : '/contacto', campaign: quote ? values.campaign || null : null,
+      ...(Object.keys(tags).length ? {utm: tags} : {})},
     project: {category: values.category || 'consulta', locality: values.locality.trim(), zone: null, property_type: 'otro', room: values.room?.trim() || null,
       measurements: values.measurements?.trim() ? {declared:values.measurements.trim()} : null, description: values.message.trim()},
     preferences: {materials: values.materials?.trim() || null, style: null}, attachment_refs: [], intent: quote ? 'cotizacion' : 'asesoria',

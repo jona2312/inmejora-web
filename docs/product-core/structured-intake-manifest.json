@@ -5,7 +5,7 @@
   "activation": "BLOCKED",
   "encoding": "UTF8 CRLF normalized LF",
   "sha256": {
-    "src/lib/projectCoreClient.js": "19c64b6ba884fd2497910d7bfa924d5b5df624816211a0b7b1b10845786745c3",
+    "src/lib/projectCoreClient.js": "185442d39147d1b8ddf030e81668d56e00aa7ab35b17f1c06702a058228ea649",
     "src/components/sales/ConsultaForm.jsx": "81a59598c9102c23d0f67e3aecd20c7ded1bd2edf41b3375c9bc4838858736dc",
     "src/config/commercial.js": "bf767235c5d0d1052fc41f00a278c46d57f14bc61a26e4629be1ea79c375e9a1",
     "tailwind.config.js": "67a236f1b85d799a16288e65332e6111a4324f9fae8fb44f907fc00054da8017",
@@ -18,8 +18,8 @@
     ".github/workflows/p0-web-offline.yml": "e0cdfffddd0cdc6cdafc6b96992f9992b11677e95908bbfb0e2656986814642f",
     "docs/product-core/STRUCTURED-INTAKE.md": "e53e538632258f2aada331c9a0c1ab037d3386c17e3df86008161d5f6d3e55d3",
     "docs/product-core/structured-intake-manifest.mjs": "37169bf8486022620343d44773dc3095f6c8f450b807ceaa196b35f310116ca0",
-    "docs/product-core/private-gallery-manifest.json": "12badea41902e2b508ce412f0954666d08a0ef07abc97636e004aa8d89934d71",
-    "docs/product-core/issue100-manifest.json": "6a8e149058671ecbfeacda2d616f714a15952583fe25d70842d769fc3d1d1e11",
-    "docs/product-core/wroute-manifest.json": "1d21454bbf69182e0c5719f082a78e1b06659ec327a4a9731ecf1a6d83e383cb"
+    "docs/product-core/private-gallery-manifest.json": "de8edc4987618149053c1e911f7ac0da0b8256eb58db18ad3670e770715ba336",
+    "docs/product-core/issue100-manifest.json": "6505aad841393c2f3dcc39d954b6bfb546bab7eca4f12ff577245692a5fb17c7",
+    "docs/product-core/wroute-manifest.json": "07c3d55dabb76b3a711cd806a87300d0e9541fe27fba8c3c838f2fb58674e96f"
   }
 }

@@ -3,6 +3,8 @@ import ReactDOM from 'react-dom/client';
 import App from '@/App';
 import '@/index.css';
 import { initAnalyticsFromConsent } from '@/utils/analytics';
+// Capture validated landing tags before client-side routing can replace the URL.
+import '@/lib/projectCoreClient';
 
 initAnalyticsFromConsent();
 

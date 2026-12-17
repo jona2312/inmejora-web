@@ -10,8 +10,8 @@
     "tests/browser/sales.spec.mjs": "7476e8b270e3599755399b0a700e7faf6a02bfc262f2c078dfe39375398479ec",
     ".github/workflows/p0-web-offline.yml": "e0cdfffddd0cdc6cdafc6b96992f9992b11677e95908bbfb0e2656986814642f",
     "package.json": "ff0539f4451d369e6875b5adb6ada34597f1379abae169d82a9917223cc07c7e",
-    "docs/product-core/private-gallery-manifest.json": "12badea41902e2b508ce412f0954666d08a0ef07abc97636e004aa8d89934d71",
-    "docs/product-core/issue100-manifest.json": "6a8e149058671ecbfeacda2d616f714a15952583fe25d70842d769fc3d1d1e11",
+    "docs/product-core/private-gallery-manifest.json": "de8edc4987618149053c1e911f7ac0da0b8256eb58db18ad3670e770715ba336",
+    "docs/product-core/issue100-manifest.json": "6505aad841393c2f3dcc39d954b6bfb546bab7eca4f12ff577245692a5fb17c7",
     "docs/product-core/W-ROUTE-1.md": "f4bd7ffdf80c3201a5026435a5b55faa3da3f1f856424837fb0d60cb16027cda",
     "docs/product-core/wroute-manifest.mjs": "fe3ee449bab3f6d8ac439e421698bc33236751c6567f4a1ef49df8bf86b7d1d9"
   }
