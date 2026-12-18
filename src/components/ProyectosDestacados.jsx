@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { motion } from 'framer-motion';
 import { featuredProjects } from '@/data/projectsData';
+import { IA_LABEL } from '@/data/ambientes';
 import ScrollAnimationWrapper from '@/components/ScrollAnimationWrapper';
 import ProjectModal from '@/components/ProjectModal';
 import { ZoomIn } from 'lucide-react';
@@ -36,13 +37,13 @@ const ProyectosDestacados = () => {
         <ScrollAnimationWrapper>
           <div className="text-center mb-16">
             <span className="text-[#D4AF37] text-sm font-bold uppercase tracking-wider mb-2 block">
-              NUESTRO TRABAJO
+              IDEAS DE REFORMA
             </span>
             <h2 className="text-3xl md:text-5xl font-bold text-white mb-4">
               Proyectos Destacados
             </h2>
             <p className="text-gray-400 max-w-2xl mx-auto text-lg">
-              Explorá la transformación completa de espacios reales. Interactuá con cada imagen para ver el proceso de renovación.
+              Ideas de reforma por ambiente, pensadas para casas como la tuya. Son visualizaciones generadas con IA: tocá cada una para ver el detalle.
             </p>
           </div>
         </ScrollAnimationWrapper>
@@ -65,7 +66,7 @@ const ProyectosDestacados = () => {
               {/* Image */}
               <img
                 src={project.image}
-                alt={`Proyecto de reforma: ${project.category} — INMEJORA`}
+                alt={`Idea de reforma de ${project.category.toLowerCase()} — visualización generada con IA`}
                 className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-110"
                 loading="lazy"
               />
@@ -76,6 +77,10 @@ const ProyectosDestacados = () => {
               {/* Badge */}
               <div className="absolute top-4 left-4 bg-[#D4AF37] text-black text-xs font-bold px-3 py-1.5 rounded-full uppercase tracking-wide z-20 shadow-lg">
                 {project.category}
+              </div>
+
+              <div data-ia-label className="absolute top-4 right-4 bg-black/60 backdrop-blur-sm text-gray-200 text-[10px] font-medium px-2 py-1 rounded-full z-20 border border-white/10">
+                {IA_LABEL}
               </div>
 
               {/* Hover Content */}
