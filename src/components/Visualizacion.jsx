@@ -30,26 +30,24 @@ const Visualizacion = () => {
             className="w-full lg:w-1/2"
           >
             <div className="relative rounded-xl overflow-hidden border border-[#D4AF37]/30 shadow-2xl shadow-[#D4AF37]/10 aspect-video group">
-              <img loading="lazy" 
-                src="https://images.unsplash.com/photo-1600607686527-6fb886090705?q=80&w=1280&auto=format&fit=crop" 
-                alt="Render vs Realidad" 
-                className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105"
+              <img
+                loading="lazy"
+                src="/hero/patio-parrilla-antes.webp"
+                alt="Patio antes de la reforma — visualización generada con IA"
+                className="absolute inset-0 w-full h-full object-cover"
               />
-              
-              <div className="absolute inset-0 flex">
-                 <div className="w-1/2 h-full bg-black/40 flex items-center justify-center border-r border-white/20 backdrop-blur-[1px]">
-                    <span className="text-white font-bold tracking-widest bg-black/50 px-2 py-1 md:px-3 rounded text-[10px] md:text-sm">IA RENDER</span>
-                 </div>
-                 <div className="w-1/2 h-full bg-transparent flex items-center justify-center">
-                    <span className="text-white font-bold tracking-widest bg-[#D4AF37]/80 px-2 py-1 md:px-3 rounded text-[10px] md:text-sm shadow-lg">REALIDAD</span>
-                 </div>
-              </div>
-              
-              <motion.div 
-                className="absolute top-0 bottom-0 left-1/2 w-1 bg-white/50 shadow-[0_0_15px_rgba(255,255,255,0.5)] z-10"
-                animate={{ x: [-100, 100, -100] }}
-                transition={{ duration: 4, repeat: Infinity, ease: "easeInOut" }}
+              <img
+                loading="lazy"
+                src="/hero/patio-parrilla-despues.webp"
+                alt="El mismo patio con la reforma propuesta — visualización generada con IA"
+                className="absolute inset-0 w-full h-full object-cover"
+                style={{ clipPath: 'inset(0 0 0 50%)' }}
               />
+
+              <span className="absolute top-3 left-3 text-black font-bold tracking-widest bg-white/90 px-2 py-1 md:px-3 rounded text-[10px] md:text-sm">ANTES</span>
+              <span className="absolute top-3 right-3 text-black font-bold tracking-widest bg-[#D4AF37] px-2 py-1 md:px-3 rounded text-[10px] md:text-sm shadow-lg">RENDER CON IA</span>
+
+              <div className="absolute top-0 bottom-0 left-1/2 w-1 -translate-x-1/2 bg-white/80 shadow-[0_0_15px_rgba(255,255,255,0.5)] z-10" />
             </div>
           </motion.div>
 

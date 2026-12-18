@@ -4,6 +4,7 @@ import { useNavigate } from 'react-router-dom';
 import { Sparkles, FileText, ChevronLeft, ChevronRight } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { transformacionesData } from '@/data/TransformacionesRealesData';
+import { IA_LABEL } from '@/data/ambientes';
 
 const BeforeAfterCard = ({ transformation }) => {
   const [sliderPosition, setSliderPosition] = useState(50);
@@ -45,6 +46,7 @@ const BeforeAfterCard = ({ transformation }) => {
   return (
     <div
       ref={containerRef}
+      data-pair={transformation.roomType}
       className="relative w-full h-[300px] md:h-[400px] overflow-hidden rounded-2xl cursor-ew-resize select-none shadow-2xl group bg-[#1a1a1a]"
       onMouseMove={onMouseMove}
       onMouseDown={handleMouseDown}
@@ -54,7 +56,7 @@ const BeforeAfterCard = ({ transformation }) => {
       {/* After Image */}
       <img
         src={transformation.afterImage}
-        alt={`Simulación ${transformation.roomType} Después — Visualización conceptual`}
+        alt={`${transformation.roomType}: después — visualización generada con IA`}
         className="absolute inset-0 w-full h-full object-cover"
         loading="lazy"
         draggable="false"
@@ -72,7 +74,7 @@ const BeforeAfterCard = ({ transformation }) => {
       >
         <img
           src={transformation.beforeImage}
-          alt={`Simulación ${transformation.roomType} Antes — Visualización conceptual`}
+          alt={`${transformation.roomType}: antes — visualización generada con IA`}
           className="absolute inset-0 w-full h-full object-cover"
           loading="lazy"
           draggable="false"
@@ -85,8 +87,8 @@ const BeforeAfterCard = ({ transformation }) => {
       </div>
 
       {/* Etiqueta de transparencia: imagen no presentada como obra real */}
-      <div className="absolute bottom-3 left-3 bg-black/60 backdrop-blur-sm text-gray-300 text-[10px] font-medium px-2 py-0.5 rounded-full z-10 pointer-events-none border border-white/10">
-        Visualización conceptual
+      <div data-ia-label className="absolute bottom-3 left-3 bg-black/60 backdrop-blur-sm text-gray-300 text-[10px] font-medium px-2 py-0.5 rounded-full z-10 pointer-events-none border border-white/10">
+        {IA_LABEL}
       </div>
 
       {/* Slider Handle */}
