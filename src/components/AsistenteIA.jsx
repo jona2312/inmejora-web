@@ -122,7 +122,7 @@ const AsistenteIA = () => {
                 className="bg-[#F59E0B] text-black hover:bg-[#D4AF37] text-lg px-8 py-6 rounded-md font-semibold shadow-lg shadow-[#F59E0B]/20"
               >
                 <Sparkles className="mr-2 h-5 w-5" />
-                Hablar con Jona por WhatsApp
+                Hablar con INMEJORA por WhatsApp
               </Button>
             </motion.div>
             
