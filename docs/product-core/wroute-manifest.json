@@ -3,15 +3,15 @@
   "base": "964120660b57860f2577f00c798f68c1416378dc",
   "encoding": "UTF8 CRLF normalized LF",
   "sha256": {
-    "src/App.jsx": "a863a4312285f2f6457617eb18d10600d51430663ef00c0bf7847f28744c1266",
+    "src/App.jsx": "8de724b869d618e14c53e06999db3ca69b07997eb1515c85ed4711f2b455f159",
     "src/utils/presupuestoApi.js": "721bcbd455235450354dc30a355d84d586ef9b02329d879646b8e46a37e18293",
     "tests/ci/sales-route-containment.test.mjs": "49d1f1f9bfd3dba46578cc8c8d14cd49e195cb97d0fd5e125b5a72d8d32bf20b",
     "tests/ci/no-public-customer-upload.test.mjs": "37d9c564b3699526557f75a684d82954e6a1a2a8a5dfcda4519e8a63ca4a6923",
     "tests/browser/sales.spec.mjs": "7476e8b270e3599755399b0a700e7faf6a02bfc262f2c078dfe39375398479ec",
     ".github/workflows/p0-web-offline.yml": "e0cdfffddd0cdc6cdafc6b96992f9992b11677e95908bbfb0e2656986814642f",
     "package.json": "ff0539f4451d369e6875b5adb6ada34597f1379abae169d82a9917223cc07c7e",
-    "docs/product-core/private-gallery-manifest.json": "de8edc4987618149053c1e911f7ac0da0b8256eb58db18ad3670e770715ba336",
-    "docs/product-core/issue100-manifest.json": "6505aad841393c2f3dcc39d954b6bfb546bab7eca4f12ff577245692a5fb17c7",
+    "docs/product-core/private-gallery-manifest.json": "55a206ef9e7fbef6bdd3a3dc5d85d3b90e9cb2ffa0eb434c45b797952335d60b",
+    "docs/product-core/issue100-manifest.json": "22bc406fb6329d4d2b622a49dc9d4be1b718f7248b2b0638b5e81cb215e1a9bb",
     "docs/product-core/W-ROUTE-1.md": "f4bd7ffdf80c3201a5026435a5b55faa3da3f1f856424837fb0d60cb16027cda",
     "docs/product-core/wroute-manifest.mjs": "fe3ee449bab3f6d8ac439e421698bc33236751c6567f4a1ef49df8bf86b7d1d9"
   }

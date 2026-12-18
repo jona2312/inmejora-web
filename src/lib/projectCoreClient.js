@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { hasAnalyticsConsent, CONSENT_KEY } from '../utils/analytics.js';
 
 // This is a transport/response contract, never an ownership decision.
 const receiptSchema = z.object({
@@ -59,7 +60,7 @@ export function localCoreEnabled(env = import.meta.env ?? {}, location = globalT
     location?.protocol === 'http:' && location?.hostname === '127.0.0.1') ||
     (env.PROD === true && env.MODE === 'project-core-controlled' && location?.protocol === 'https:');
 }
-// First tagged landing in this page's lifetime. Never persist query strings or click IDs.
+// Only the four validated labels, never raw URLs, click IDs or contact fields.
 export function validatedUtm(search) {
   if (!search) return {};
   const params = new URLSearchParams(search);
@@ -74,14 +75,64 @@ export function validatedUtm(search) {
   }
   return fields;
 }
-const landing = validatedUtm(globalThis.location?.search || '');
+const storageKey = 'inmejora.utm.v1';
+const lifetime = 30 * 60 * 1000;
+let landing;
+function forget() {
+  landing = undefined;
+  try { globalThis.sessionStorage?.removeItem(storageKey); } catch { /* unavailable */ }
+}
+export function captureLanding(initial = false) {
+  if (!hasAnalyticsConsent()) { forget(); return; }
+  const now = Date.now();
+  if (landing && (landing.at > now || now - landing.at >= lifetime)) forget();
+  if (landing) return;
+  const search = globalThis.location?.search || '';
+  const tagged = [...new URLSearchParams(search).keys()].some(k => k.startsWith('utm_'));
+  const nav = globalThis.performance?.getEntriesByType?.('navigation')?.[0]?.type;
+  const ref = globalThis.document?.referrer;
+  const internal = ref && new URL(ref).origin === globalThis.location?.origin;
+  // A new tagged entrance starts a fresh attribution. Never combine fragments across visits.
+  if (initial && !tagged && (nav === 'reload' || nav === 'back_forward' || internal || !nav)) {
+    try {
+      const saved = JSON.parse(globalThis.sessionStorage?.getItem(storageKey) || 'null');
+      if (Number.isSafeInteger(saved?.at) && saved.at <= now && now - saved.at < lifetime &&
+          saved.tags && Object.values(saved.tags).every(v => typeof v === 'string')) {
+        const tags = validatedUtm(new URLSearchParams(saved.tags).toString());
+        if (Object.keys(tags).length && Object.keys(tags).length === Object.keys(saved.tags).length) {
+          landing = {at:saved.at, tags};
+          return;
+        }
+      }
+    } catch { /* invalid or blocked storage */ }
+  }
+  forget();
+  const tags = validatedUtm(search);
+  if (!Object.keys(tags).length) return;
+  landing = {at:now, tags};
+  try { globalThis.sessionStorage?.setItem(storageKey, JSON.stringify(landing)); } catch { /* memory only */ }
+}
+captureLanding(true);
+globalThis.addEventListener?.('storage', event => {
+  if ((event.key === CONSENT_KEY || event.key === null) && !hasAnalyticsConsent()) forget();
+});
+function attributedTags() {
+  if (!hasAnalyticsConsent() || (landing && (Date.now() < landing.at || Date.now() - landing.at >= lifetime))) forget();
+  return landing?.tags || {};
+}
+function diagnosticLabel(tags) {
+  const channel = /^(ig|instagram)$/i.test(tags.utm_source) ? 'instagram'
+    : /^(fb|facebook)$/i.test(tags.utm_source) ? 'facebook'
+    : /^meta$/i.test(tags.utm_source) ? 'meta' : null;
+  return ['diagnostico', channel, tags.utm_campaign].filter(Boolean).join('/');
+}
 
 export function toLeadRequest(values, key) {
   const quote = values.intent === 'cotizacion';
-  const tags = Object.keys(landing).length ? landing : validatedUtm(globalThis.location?.search || '');
+  const tags = attributedTags();
   return {
     schema_version: 'lead.v1', idempotency_key: key,
-    source: {channel: 'web', path: quote ? '/' : '/contacto', campaign: quote ? values.campaign || null : null,
+    source: {channel: 'web', path: quote ? '/' : '/contacto', campaign: quote && values.campaign ? diagnosticLabel(tags) : null,
       ...(Object.keys(tags).length ? {utm: tags} : {})},
     project: {category: values.category || 'consulta', locality: values.locality.trim(), zone: null, property_type: 'otro', room: values.room?.trim() || null,
       measurements: values.measurements?.trim() ? {declared:values.measurements.trim()} : null, description: values.message.trim()},
@@ -123,7 +174,9 @@ export function createProjectCoreClient({fetchImpl = globalThis.fetch.bind(globa
     if (data.receipt === null) return null;
     const parsed = receiptSchema.safeParse(data.receipt);
     if (!parsed.success) throw new ProjectCoreError('INVALID_CORE_RESPONSE');
-    return context(data.project, parsed.data);
+    const result = context(data.project, parsed.data);
+    forget();
+    return result;
   }
   function initialize() {
     if (!initialization) initialization = (async () => {
@@ -142,9 +195,14 @@ export function createProjectCoreClient({fetchImpl = globalThis.fetch.bind(globa
     pendingBody ??= toLeadRequest(values, globalThis.crypto.randomUUID());
     submission = (async () => {
       const existing = await initialize(); if (existing) return existing;
+      if (pendingBody.source.utm && !Object.keys(attributedTags()).length) {
+        delete pendingBody.source.utm;
+        if (pendingBody.source.campaign) pendingBody.source.campaign = 'diagnostico';
+      }
       const data = await request('/leads', 'POST', pendingBody);
       const parsed = receiptSchema.safeParse(data);
       if (!parsed.success) throw new ProjectCoreError('INVALID_CORE_RESPONSE');
+      forget();
       return context(await request('/projects/' + parsed.data.project_id), parsed.data);
     })().catch(error => {if (error.status === 422) pendingBody = undefined; throw error;}).finally(() => {submission = undefined;});
     return submission;

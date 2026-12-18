@@ -33,7 +33,9 @@ test('La frase conserva el pedido completo, sin inventar medidas ni aceptar mark
   assert.equal(r.project.room, 'cocina');
   assert.equal(r.project.measurements, null);
   assert.ok(r.project.description.includes(text));
-  assert.equal(r.source.campaign, 'diagnostico/instagram/cocina_01');
+  assert.equal(values.campaign, 'diagnostico/instagram/cocina_01');
+  assert.equal(r.source.campaign, 'diagnostico'); // No analytics consent on this request
+  assert.equal(r.source.utm, undefined);
   assert.equal(r.source.path, '/');
   assert.equal(r.consent.marketing, false);
   assert.equal(r.intent, 'cotizacion');

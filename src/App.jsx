@@ -27,6 +27,7 @@ import OfflineBanner from '@/components/OfflineBanner';
 // import ScrollTriggerRegistrationModal from '@/components/ScrollTriggerRegistrationModal'; // popup automático desactivado
 import SupplierProtectedRoute from '@/components/SupplierProtectedRoute';
 import CookieBanner from '@/components/CookieBanner';
+import { captureLanding } from '@/lib/projectCoreClient';
 
 // Environment Check Utility
 import { supabase } from '@/lib/customSupabaseClient';
@@ -146,7 +147,8 @@ const PortalLayoutWithBanner = () => (
 );
 
 const AppContent = () => {
-  const { pathname } = useLocation();
+  const { pathname, search } = useLocation();
+  useEffect(() => { captureLanding(); }, [pathname, search]);
   // Redirect before any legacy page mounts, so no unavailable feature renders or fetches.
   const salesTarget = SALES ? matchRoutes(SALES_REDIRECT_ROUTES, pathname)?.[0]?.route.target : undefined;
   if (salesTarget) return <Navigate to={salesTarget} replace />;

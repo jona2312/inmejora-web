@@ -2,6 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Cookie, Shield } from 'lucide-react';
 import { Button } from '@/components/ui/button';
+import { captureLanding } from '@/lib/projectCoreClient';
 import { enableAnalytics } from '@/utils/analytics';
 
 const CookieBanner = () => {
@@ -21,12 +22,14 @@ const CookieBanner = () => {
 
   const handleAcceptAll = () => {
     localStorage.setItem('inmejora_cookie_consent', 'all');
+    captureLanding();
     enableAnalytics();
     setIsVisible(false);
   };
 
   const handleEssentialOnly = () => {
     localStorage.setItem('inmejora_cookie_consent', 'essential');
+    captureLanding();
     setIsVisible(false);
   };
 
