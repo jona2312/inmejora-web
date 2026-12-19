@@ -24,7 +24,7 @@ const INTENT_RESPONSES = {
     "Todo comienza con tu idea. Nosotros la modelamos en 3D para que la apruebes, y luego armamos el presupuesto exacto."
   ],
   timeline: [
-    "Generalmente los renders están listos en 24-48 horas hábiles una vez que tenemos toda la información. ¿Tenés apuro con este proyecto?",
+    "Te respondemos en 24 a 72 h desde que tenemos los datos completos. ¿Tenés apuro con este proyecto?",
     "El tiempo de diseño suele ser rápido, un par de días para los primeros renders. El tiempo de obra dependerá de la cotización final.",
     "Para la etapa de diseño y presupuesto solemos tardar entre 2 y 3 días. Contame, ¿cuándo te gustaría empezar con los trabajos?"
   ],

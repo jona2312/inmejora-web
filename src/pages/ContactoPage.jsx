@@ -33,9 +33,9 @@ const ContactoPage = () => {
     <div className="min-h-screen bg-[#0a0a0a] text-white flex flex-col">
       <Helmet>
         <title>Contacto | INMEJORA - Reformas y Diseño de Interiores Zona Sur</title>
-        <meta name="description" content="Contactá a INMEJORA para tu proyecto de reforma o diseño de interiores en Zona Sur Buenos Aires. Te respondemos en menos de 72 horas." />
+        <meta name="description" content="Contactá a INMEJORA para tu proyecto de reforma o diseño de interiores en Zona Sur Buenos Aires. Te respondemos en 24 a 72 h desde que tenemos los datos completos." />
         <meta property="og:title" content="Contacto | INMEJORA - Reformas y Diseño de Interiores Zona Sur" />
-        <meta property="og:description" content="Contactá a INMEJORA para tu proyecto de reforma o diseño de interiores en Zona Sur Buenos Aires. Te respondemos en menos de 72 horas." />
+        <meta property="og:description" content="Contactá a INMEJORA para tu proyecto de reforma o diseño de interiores en Zona Sur Buenos Aires. Te respondemos en 24 a 72 h desde que tenemos los datos completos." />
         <meta property="og:url" content="https://inmejora.com/contacto" />
         <link rel="canonical" href="https://inmejora.com/contacto" />
       </Helmet>
