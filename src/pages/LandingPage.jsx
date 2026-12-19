@@ -29,9 +29,9 @@ const LandingPage = () => {
     <div className="bg-background text-foreground relative overflow-x-hidden">
       <Helmet>
         <title>INMEJORA | Renders con IA y Reformas del Hogar en Zona Sur Buenos Aires</title>
-        <meta name="description" content="Imaginá tu reforma antes de hacerla. Mandanos fotos de tu espacio y te respondemos en 24 a 72 h desde que tenemos los datos completos. Reformas de cocinas, baños y livings en Zona Sur GBA." />
+        <meta name="description" content="Imaginá tu reforma antes de hacerla. Pedí tu presupuesto y te respondemos en 24 a 72 h desde que tenemos los datos completos. Reformas de cocinas, baños y livings en Zona Sur GBA." />
         <meta property="og:title" content="INMEJORA | Renders con IA y Reformas del Hogar en Zona Sur Buenos Aires" />
-        <meta property="og:description" content="Imaginá tu reforma antes de hacerla. Mandanos fotos de tu espacio y te respondemos en 24 a 72 h desde que tenemos los datos completos. Reformas de cocinas, baños y livings en Zona Sur GBA." />
+        <meta property="og:description" content="Imaginá tu reforma antes de hacerla. Pedí tu presupuesto y te respondemos en 24 a 72 h desde que tenemos los datos completos. Reformas de cocinas, baños y livings en Zona Sur GBA." />
         <meta property="og:url" content="https://inmejora.com" />
         <link rel="canonical" href="https://inmejora.com" />
       </Helmet>
