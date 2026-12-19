@@ -90,7 +90,7 @@ const NotFoundPage = () => {
                 className="border-2 border-white/20 text-white hover:bg-white/10 hover:border-white/40 px-8 py-6 text-lg rounded-lg transition-all duration-300 flex items-center gap-2 w-full sm:w-auto"
               >
                 <DollarSign className="w-5 h-5" />
-                Ver precios
+                Ver planes
               </Button>
             </Link>
           </motion.div>

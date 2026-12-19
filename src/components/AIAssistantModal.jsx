@@ -32,8 +32,8 @@ const AIAssistantModal = ({ isOpen, onClose }) => {
     },
     {
       id: 'planes',
-      title: 'Ver planes y precios',
-      description: 'Conoce nuestras opciones y suscripciones.',
+      title: 'Ver planes',
+      description: 'Estamos actualizando los planes. Mirá el estado.',
       icon: <Tag className="w-8 h-8 text-[#d4af37]" />,
       actionType: 'navigate',
       target: '/precios',
