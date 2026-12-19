@@ -38,7 +38,7 @@ const CheckoutErrorPage = () => {
 
         <div className="space-y-3">
           <Button 
-            onClick={() => navigate('/planes')} 
+            onClick={() => navigate('/precios')} 
             className="w-full bg-[#d4af37] text-black hover:bg-[#b5952f] font-bold py-6 text-lg transition-colors"
           >
             <RefreshCcw className="w-5 h-5 mr-2" /> Intentar de Nuevo

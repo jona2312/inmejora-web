@@ -105,7 +105,7 @@ const Header = () => {
     { name: 'Proyectos', href: '#proyectos' },
     { name: 'Cotizador', href: '/cotizador' },
     { name: 'Atención personalizada', href: '#asistente-ia' },
-    { name: 'Precios', href: '/precios' },
+    { name: 'Planes', href: '/precios' },
     { name: 'Proveedores', href: '/proveedores' },
     { name: 'Contacto', href: '#contacto' },
   ];

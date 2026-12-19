@@ -1,5 +1,5 @@
 import React, { Suspense, useEffect } from 'react';
-import { BrowserRouter as Router, Routes, Route, Outlet, useNavigate } from 'react-router-dom';
+import { BrowserRouter as Router, Routes, Route, Outlet, useNavigate, Navigate } from 'react-router-dom';
 import { Toaster as SonnerToaster } from 'sonner';
 import { Toaster } from '@/components/ui/toaster';
 import { useToast } from '@/components/ui/use-toast';
@@ -154,7 +154,7 @@ const AppContent = () => {
         <Route path="/contacto" element={<ContactoPage />} />
         <Route path="/nosotros" element={<NosotrosPage />} />
         <Route path="/asistente-ia" element={<AsistenteIAPage />} />
-        <Route path="/planes" element={<PlansPage />} />
+        <Route path="/planes" element={<Navigate to="/precios" replace />} />
 
         {/* Proveedores Routes (Public facing landing) */}
         <Route path="/proveedores" element={<ProveedoresPage />} />

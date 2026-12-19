@@ -53,7 +53,7 @@ const Footer = () => {
             <span className="text-lg font-bold text-white mb-6">Producto</span>
             <nav className="flex flex-col space-y-4">
               <Link to="/precios" className="text-gray-400 hover:text-[#d4af37] transition-colors duration-300">
-                Planes y Precios
+                Planes
               </Link>
               <button 
                 onClick={handleMiProyecto} 
