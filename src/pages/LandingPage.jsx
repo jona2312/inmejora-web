@@ -12,7 +12,6 @@ import ScrollAnimationWrapper from '@/components/ScrollAnimationWrapper.jsx';
 
 // Lazy loaded components
 const Hero = lazy(() => import('@/components/Hero.jsx'));
-const HeroTextSection = lazy(() => import('@/components/HeroTextSection.jsx'));
 const Soluciones = lazy(() => import('@/components/Soluciones.jsx'));
 const ProyectosDestacados = lazy(() => import('@/components/ProyectosDestacados.jsx'));
 const TransformacionesReales = lazy(() => import('@/components/TransformacionesReales.jsx'));
@@ -33,9 +32,9 @@ const LandingPage = () => {
     <div className="bg-background text-foreground relative overflow-x-hidden">
       <Helmet>
         <title>INMEJORA | Renders con IA y Reformas del Hogar en Zona Sur Buenos Aires</title>
-        <meta name="description" content="Visualizá tu reforma antes de hacerla. Renders fotorrealistas con IA en menos de 72hs. Reformas de cocinas, baños y livings en Zona Sur GBA. Presupuesto gratis." />
+        <meta name="description" content="Visualizá tu reforma antes de hacerla. Imaginá tu reforma antes de hacerla: te mostramos cómo puede quedar tu espacio y armamos el presupuesto a tu medida. Cocinas, baños y livings en Zona Sur GBA." />
         <meta property="og:title" content="INMEJORA | Renders con IA y Reformas del Hogar en Zona Sur Buenos Aires" />
-        <meta property="og:description" content="Visualizá tu reforma antes de hacerla. Renders fotorrealistas con IA en menos de 72hs. Reformas de cocinas, baños y livings en Zona Sur GBA. Presupuesto gratis." />
+        <meta property="og:description" content="Visualizá tu reforma antes de hacerla. Imaginá tu reforma antes de hacerla: te mostramos cómo puede quedar tu espacio y armamos el presupuesto a tu medida. Cocinas, baños y livings en Zona Sur GBA." />
         <meta property="og:url" content="https://inmejora.com" />
         <link rel="canonical" href="https://inmejora.com" />
       </Helmet>
@@ -58,11 +57,6 @@ const LandingPage = () => {
               <span className="hidden sm:inline">Hablar con un asesor por WhatsApp</span>
               <span className="sm:hidden">WhatsApp</span>
             </motion.button>
-            
-            {/* Text Section immediately following Hero */}
-            <div id="hero-text">
-                <HeroTextSection />
-            </div>
             
             <div id="proyectos">
                 <ProyectosDestacados />
@@ -99,11 +93,15 @@ const LandingPage = () => {
             
             <RegistrationSection />
             {/* <Aliados /> */}{/* oculto: autorización de marcas pendiente */}
-            <ProveedoresCTA />
             <WhyInmejora />
             
             {/* New FAQSection replaces old FAQ */}
             <FAQSection />
+
+            {/* Único bloque de proveedores de la portada, al final */}
+            <div id="proveedores-portada">
+              <ProveedoresCTA />
+            </div>
         </Suspense>
       </main>
       <Footer />

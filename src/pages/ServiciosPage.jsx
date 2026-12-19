@@ -242,7 +242,7 @@ const ServiciosPage = () => {
               </h2>
               
               <p className="text-xl md:text-2xl text-gray-300 mb-8 max-w-3xl mx-auto leading-relaxed">
-                Obtén tu presupuesto gratis en menos de 5 minutos
+                Pedí tu presupuesto sin cargo
               </p>
 
               <Link to="/cotizador">
@@ -256,7 +256,7 @@ const ServiciosPage = () => {
               </Link>
 
               <p className="text-sm text-gray-500 mt-6">
-                Sin compromiso · Respuesta en menos de 24 horas · Asesoramiento personalizado
+                Sin compromiso · Respuesta en 24 a 72 h con los datos completos · Asesoramiento personalizado
               </p>
             </div>
           </motion.div>

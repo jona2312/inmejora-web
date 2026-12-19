@@ -1,4 +1,5 @@
 import React from 'react';
+import { RESPONSE_TIME } from '@/config/copy';
 import { motion } from 'framer-motion';
 import { Upload, Sparkles, Eye, User } from 'lucide-react';
 import { Button } from '@/components/ui/button';
@@ -28,7 +29,7 @@ const AsistenteIA = () => {
       number: 3,
       icon: Eye,
       title: 'Revisamos las ideas con vos',
-      description: 'Te mostramos las opciones en menos de 72 horas y ajustamos el diseño a tu forma de vivir.',
+      description: `${RESPONSE_TIME}, y ajustamos el diseño a tu forma de vivir.`,
       bgImage: 'https://images.unsplash.com/photo-1600880292203-757bb62b4baf?q=80&w=1080&auto=format&fit=crop',
       alt: 'Equipo de diseño revisando planos y propuestas con un cliente.'
     },
@@ -62,7 +63,7 @@ const AsistenteIA = () => {
             Asistente + IA
           </h2>
           <p className="text-gray-400 text-lg md:text-xl max-w-3xl mx-auto leading-relaxed">
-            InAI te muestra las primeras ideas en menos de 72 h. Nuestro equipo las convierte en obra real junto a vos.
+            {RESPONSE_TIME}. Nuestro equipo convierte las ideas en obra real junto a vos.
           </p>
         </motion.div>
 

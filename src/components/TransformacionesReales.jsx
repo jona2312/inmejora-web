@@ -115,7 +115,7 @@ const TransformacionesReales = () => {
     {
       icon: '🤖',
       title: 'Renders con IA',
-      description: 'Visualizá tu reforma antes de empezar. Renders realistas generados en segundos.'
+      description: 'Visualizá tu reforma antes de empezar: te mostramos cómo puede quedar tu espacio.'
     },
     {
       icon: '📊',

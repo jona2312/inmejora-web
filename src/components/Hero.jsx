@@ -6,7 +6,7 @@ import CTAButton from '@/components/CTAButton';
 
 const Hero = () => {
   const scrollToContent = () => {
-    const nextSection = document.getElementById('hero-text');
+    const nextSection = document.getElementById('proyectos');
     if (nextSection) {
       nextSection.scrollIntoView({ behavior: 'smooth' });
     } else {
@@ -39,8 +39,8 @@ const Hero = () => {
               MEJORA
             </span>
           </div>
-          <h1 className="text-white text-lg md:text-2xl font-medium max-w-2xl mx-auto drop-shadow-lg leading-snug">
-            Diseñamos y reformamos tu espacio.<br className="hidden md:block"/> Miralo terminado antes de empezar.
+          <h1 className="text-white text-xl md:text-3xl font-semibold max-w-2xl mx-auto drop-shadow-lg leading-snug">
+            Imaginá tu reforma antes de hacerla.
           </h1>
         </motion.div>
 
@@ -51,18 +51,11 @@ const Hero = () => {
           className="flex flex-col sm:flex-row items-center gap-4 mt-4 w-full sm:w-auto px-4 sm:px-0"
         >
           <CTAButton 
-            text="Probá gratis" 
-            href="/registro" 
+            text="Cotizar mi reforma" 
+            href="/presupuesto" 
             size="lg" 
             icon={ArrowRight} 
             className="w-full sm:w-auto" 
-          />
-          <CTAButton 
-            text="Cotizar mi reforma" 
-            href="/presupuesto" 
-            variant="secondary" 
-            size="lg" 
-            className="w-full sm:w-auto text-white border-white/50 hover:bg-white/10 hover:border-white bg-black/30 backdrop-blur-sm" 
           />
         </motion.div>
       </div>

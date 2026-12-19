@@ -8,8 +8,8 @@ import ScrollAnimationWrapper from '@/components/ScrollAnimationWrapper';
 const faqs = [
   {
     id: 1,
-    question: "¿Cuánto tiempo tarda un render 3D?",
-    answer: "El tiempo de entrega depende de la complejidad del proyecto. Para renders simples (ej. una habitación interior), el tiempo estimado es de 3 a 5 días hábiles. Para proyectos más complejos o grandes escalas, puede tomar de 1 a 2 semanas."
+    question: "¿Cuánto tardan en responderme?",
+    answer: "Te respondemos en 24 a 72 h desde que tenemos los datos completos (fotos, medidas y qué querés cambiar). Si el proyecto es más grande o complejo, te avisamos el plazo antes de empezar."
   },
   {
     id: 2,
@@ -79,10 +79,10 @@ const FAQSection = () => {
   "mainEntity": [
     {
       "@type": "Question",
-      "name": "¿Cuánto tiempo tarda un render 3D?",
+      "name": "¿Cuánto tardan en responderme?",
       "acceptedAnswer": {
         "@type": "Answer",
-        "text": "El tiempo de entrega depende de la complejidad del proyecto. Para renders simples (ej. una habitación interior), el tiempo estimado es de 3 a 5 días hábiles. Para proyectos más complejos o grandes escalas, puede tomar de 1 a 2 semanas."
+        "text": "Te respondemos en 24 a 72 h desde que tenemos los datos completos (fotos, medidas y qué querés cambiar). Si el proyecto es más grande o complejo, te avisamos el plazo antes de empezar."
       }
     },
     {
