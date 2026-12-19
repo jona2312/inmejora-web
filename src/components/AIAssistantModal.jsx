@@ -12,7 +12,7 @@ const AIAssistantModal = ({ isOpen, onClose }) => {
   const options = [
     {
       id: 'whatsapp',
-      title: 'Hablar con Jona',
+      title: 'Hablar con un asesor',
       description: 'Atención directa por WhatsApp mientras preparamos el asistente.',
       icon: <MessageCircle className="w-8 h-8 text-[#25D366]" />,
       actionType: 'whatsapp',

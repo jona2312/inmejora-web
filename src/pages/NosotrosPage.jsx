@@ -11,38 +11,38 @@ const team = [
   {
     name: 'Jonatan Bravo',
     role: 'Fundador & Director de Proyectos',
-    bio: 'Más de 10 años transformando espacios en la Zona Sur del GBA. Especialista en renders arquitectónicos y gestión integral de reformas.',
+    bio: 'Lidera cada proyecto de principio a fin: escucha lo que necesitás, define el diseño con vos y coordina la obra.',
     initials: 'JB',
     color: '#d4af37'
   },
   {
     name: 'Equipo de Diseño',
-    role: 'Arquitectos & Diseñadores de Interiores',
-    bio: 'Profesionales matriculados que combinan estética contemporánea con soluciones funcionales adaptadas a cada cliente y presupuesto.',
+    role: 'Diseño de interiores y visualización',
+    bio: 'Convierte tus ideas en propuestas concretas y en renders con IA, pensadas para tu espacio y tu presupuesto.',
     initials: 'DI',
     color: '#c8a227'
   },
   {
     name: 'Equipo Técnico',
-    role: 'Maestros & Especialistas en Obra',
-    bio: 'Artesanos y técnicos certificados con experiencia en carpintería, electricidad, plomería, pintura y terminaciones de alta calidad.',
+    role: 'Obra y terminaciones',
+    bio: 'Oficios coordinados según cada trabajo: albañilería, electricidad, plomería, pintura, carpintería y terminaciones.',
     initials: 'ET',
     color: '#b8921e'
   }
 ];
 
 const values = [
-  { icon: Award, title: 'Calidad garantizada', desc: 'Cada proyecto pasa por controles rigurosos antes de la entrega final.' },
+  { icon: Award, title: 'Calidad cuidada', desc: 'Revisamos cada etapa con vos antes de dar un trabajo por terminado.' },
   { icon: Zap, title: 'Tecnología IA', desc: 'Renders fotorrealistas para que veas tu espacio antes de invertir un peso.' },
   { icon: Heart, title: 'Compromiso real', desc: 'Acompañamos cada etapa: diseño, obra, materiales y post-entrega.' },
   { icon: Users, title: 'Equipo humano', desc: 'Trato directo, sin intermediarios. Tu proyecto, nuestra prioridad.' }
 ];
 
 const stats = [
-  { num: '200+', label: 'Proyectos completados' },
-  { num: '10+', label: 'Años de experiencia' },
-  { num: '98%', label: 'Clientes satisfechos' },
-  { num: '15+', label: 'Municipios atendidos' }
+  { num: 'Una foto', label: 'Alcanza para empezar' },
+  { num: 'Antes', label: 'Ves el resultado antes de la obra' },
+  { num: 'A medida', label: 'Presupuesto según tu espacio' },
+  { num: 'Zona Sur', label: 'Buenos Aires y alrededores' }
 ];
 
 export default function NosotrosPage() {
@@ -50,7 +50,7 @@ export default function NosotrosPage() {
     <>
       <SEOHead
         title="Nosotros - INMEJORA | Reformas y Diseño de Interiores"
-        description="Conocé al equipo de INMEJORA: más de 10 años transformando hogares y espacios en la Zona Sur del GBA con tecnología IA, renders 3D y obra de calidad."
+        description="Conocé a INMEJORA: diseño y reformas del hogar en la Zona Sur de Buenos Aires. Mirá tu espacio terminado con un render con IA antes de empezar la obra."
         ogUrl="https://inmejora.com/nosotros"
       />
 
@@ -83,7 +83,7 @@ export default function NosotrosPage() {
             className="flex items-center justify-center gap-2 mt-6 text-gray-500 text-sm"
           >
             <MapPin className="w-4 h-4 text-[#d4af37]" />
-            <span>Zona Sur, Buenos Aires — atendemos todo el GBA</span>
+            <span>Zona Sur, Buenos Aires</span>
           </motion.div>
         </div>
       </section>
@@ -93,7 +93,7 @@ export default function NosotrosPage() {
         <div className="max-w-4xl mx-auto grid grid-cols-2 md:grid-cols-4 gap-8 text-center">
           {stats.map((s, i) => (
             <motion.div key={s.label} variants={fadeUp} initial="hidden" whileInView="show" viewport={{ once: true }} custom={i}>
-              <p className="text-4xl font-bold text-[#d4af37] mb-1">{s.num}</p>
+              <p className="text-2xl md:text-3xl font-bold text-[#d4af37] mb-1">{s.num}</p>
               <p className="text-gray-400 text-sm">{s.label}</p>
             </motion.div>
           ))}
@@ -123,9 +123,9 @@ export default function NosotrosPage() {
               <strong className="text-white"> ver su espacio transformado antes de gastar el primer peso en obra</strong>.
             </p>
             <p>
-              Hoy somos el puente entre el diseño de interiores profesional y la ejecución
-              artesanal de calidad en la Zona Sur del GBA, con más de 200 proyectos
-              entregados y una red de más de 50 proveedores verificados.
+              Hoy unimos diseño y obra en un solo lugar: te mostramos la propuesta,
+              armamos el presupuesto a tu medida y coordinamos el trabajo en la Zona Sur
+              de Buenos Aires.
             </p>
           </motion.div>
           <motion.ul
@@ -133,9 +133,9 @@ export default function NosotrosPage() {
             className="mt-8 space-y-3"
           >
             {[
-              'Renders 3D fotorrealistas incluidos en todos los proyectos',
-              'Cotizador online transparente sin sorpresas de precio',
-              'Proveedores verificados con garantía de materiales',
+              'Render con IA de tu espacio antes de decidir',
+              'Presupuesto claro, armado según tu espacio y materiales',
+              'Proveedores seleccionados para cada trabajo',
               'Gestión integral: diseño, compras, obra y terminaciones'
             ].map(item => (
               <li key={item} className="flex items-start gap-3 text-gray-300">

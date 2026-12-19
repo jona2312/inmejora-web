@@ -8,7 +8,8 @@ import ScrollAnimationWrapper from '@/components/ScrollAnimationWrapper';
 import BeforeAfterImageSlider from '@/components/BeforeAfterImageSlider';
 import { proyectosData } from '@/data/proyectosData';
 import { Button } from '@/components/ui/button';
-import { MapPin, ArrowRight } from 'lucide-react';
+import { ArrowRight } from 'lucide-react';
+import { IA_LABEL } from '@/data/ambientes';
 
 const ProjectosPage = () => {
   const containerVariants = {
@@ -37,6 +38,9 @@ const ProjectosPage = () => {
       'Living': 'bg-purple-500',
       'Integral': 'bg-[#d4af37]',
       'Exterior': 'bg-green-500',
+      'Espacios Verdes': 'bg-green-500',
+      'Comedor': 'bg-orange-500',
+      'Habitación': 'bg-[#d4af37]',
       'Multiambiente': 'bg-orange-500'
     };
     return colors[category] || 'bg-gray-500';
@@ -45,15 +49,15 @@ const ProjectosPage = () => {
   return (
     <>
       <Helmet>
-        <title>Proyectos de Reforma Realizados | INMEJORA Buenos Aires</title>
+        <title>Ideas de Reforma: Antes y Después | INMEJORA Buenos Aires</title>
         <meta 
           name="description" 
-          content="Galería de transformaciones reales: cocinas, baños, livings y espacios verdes. Mirá el antes y después de cada proyecto con tecnología IA." 
+          content="Ideas de reforma para cocina, baño, living, comedor, dormitorio y jardín. Deslizá para ver el antes y el después en visualizaciones generadas con IA." 
         />
-        <meta property="og:title" content="Proyectos de Reforma Realizados | INMEJORA Buenos Aires" />
+        <meta property="og:title" content="Ideas de Reforma: Antes y Después | INMEJORA Buenos Aires" />
         <meta 
           property="og:description" 
-          content="Galería de transformaciones reales: cocinas, baños, livings y espacios verdes. Mirá el antes y después de cada proyecto con tecnología IA." 
+          content="Ideas de reforma para cocina, baño, living, comedor, dormitorio y jardín. Deslizá para ver el antes y el después en visualizaciones generadas con IA." 
         />
         <meta property="og:url" content="https://inmejora.com/proyectos" />
         <meta property="og:type" content="website" />
@@ -79,7 +83,7 @@ const ProjectosPage = () => {
                   transition={{ duration: 0.6 }}
                 >
                   <span className="inline-block bg-[#d4af37]/20 text-[#d4af37] px-4 py-2 rounded-full text-sm font-bold uppercase tracking-wider mb-6 border border-[#d4af37]/30">
-                    Nuestro Portfolio
+                    Ideas de reforma
                   </span>
                 </motion.div>
 
@@ -89,9 +93,9 @@ const ProjectosPage = () => {
                   animate={{ opacity: 1, y: 0 }}
                   transition={{ duration: 0.6, delay: 0.1 }}
                 >
-                  Proyectos de Reforma
+                  Así puede cambiar
                   <br />
-                  <span className="text-[#d4af37]">Realizados</span>
+                  <span className="text-[#d4af37]">tu casa</span>
                 </motion.h1>
 
                 <motion.p
@@ -100,8 +104,8 @@ const ProjectosPage = () => {
                   animate={{ opacity: 1, y: 0 }}
                   transition={{ duration: 0.6, delay: 0.2 }}
                 >
-                  Transformaciones reales de hogares en{' '}
-                  <span className="text-white font-semibold">Zona Sur Buenos Aires</span>
+                  Seis ambientes, el mismo espacio{' '}
+                  <span className="text-white font-semibold">antes y después</span>
                 </motion.p>
 
                 <motion.p
@@ -110,7 +114,7 @@ const ProjectosPage = () => {
                   animate={{ opacity: 1 }}
                   transition={{ duration: 0.6, delay: 0.3 }}
                 >
-                  Deslizá el control interactivo en cada imagen para ver el antes y después de nuestras renovaciones más destacadas.
+                  Deslizá el control de cada imagen para comparar. Son visualizaciones generadas con IA: mandanos una foto de tu espacio y te mostramos cómo puede quedar el tuyo.
                 </motion.p>
               </div>
             </ScrollAnimationWrapper>
@@ -149,10 +153,7 @@ const ProjectosPage = () => {
                       <span className={`${getCategoryColor(project.category)} text-white px-3 py-1 rounded-full text-xs font-bold uppercase tracking-wide`}>
                         {project.category}
                       </span>
-                      <div className="flex items-center text-gray-400 text-sm">
-                        <MapPin className="w-4 h-4 mr-1" />
-                        <span>{project.location}</span>
-                      </div>
+                      <span data-ia-label className="text-gray-400 text-xs">{IA_LABEL}</span>
                     </div>
 
                     {/* Title */}
@@ -190,7 +191,7 @@ const ProjectosPage = () => {
                     <span className="text-[#d4af37]">Transformación?</span>
                   </h2>
                   <p className="text-xl text-gray-300 mb-10 max-w-2xl mx-auto leading-relaxed">
-                    Pedí tu presupuesto sin cargo y comenzá a visualizar cómo quedaría tu espacio con nuestros renders fotorrealistas con IA.
+                    Mandanos una foto de tu espacio: te mostramos cómo puede quedar y armamos el presupuesto a tu medida.
                   </p>
                   <Link to="/presupuesto">
                     <Button

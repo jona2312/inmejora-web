@@ -38,3 +38,19 @@ test('ninguna carpeta de public/ pisa una ruta de la aplicación', async () => {
   const dirs = readdirSync('public').filter((d) => statSync(`public/${d}`).isDirectory());
   for (const d of dirs) assert.ok(!routes.has(d.toLowerCase()), `public/${d} choca con la ruta /${d}`);
 });
+
+test('/proyectos y /nosotros no afirman obras ni cifras sin respaldo', async () => {
+  const { proyectosData } = await import('../src/data/proyectosData.js');
+  assert.equal(proyectosData.length, 6);
+  for (const p of proyectosData) {
+    assert.ok(p.title && existsSync(`public${p.beforeImage}`) && existsSync(`public${p.afterImage}`), p.title);
+    assert.equal(p.afterImage, p.beforeImage.replace('-antes', '-despues'));
+  }
+  const page = readFileSync('src/pages/ProjectosPage.jsx', 'utf8');
+  assert.doesNotMatch(page, /Realizados|transformaciones reales/i);
+  const nos = readFileSync('src/pages/NosotrosPage.jsx', 'utf8');
+  assert.doesNotMatch(nos, /200\+|10\+|98%|15\+|más de \d+|garant[ií]a|matriculad|certificad/i);
+  for (const f of ['src/components/AIAssistantModal.jsx', 'src/components/AsistenteIA.jsx', 'src/pages/LandingPage.jsx']) {
+    assert.doesNotMatch(readFileSync(f, 'utf8'), /Hablar con Jona/, f);
+  }
+});
