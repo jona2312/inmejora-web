@@ -123,12 +123,12 @@ const AuthErrorHandler = () => {
     return null;
 };
 
-// Layout que incluye OfflineBanner — solo para rutas que dependen del backend (portal)
+// El chequeo de salud del backend vive solo acá: las páginas públicas no lo disparan.
 const PortalLayoutWithBanner = () => (
-  <>
+  <HealthCheckProvider>
     <OfflineBanner />
     <Outlet />
-  </>
+  </HealthCheckProvider>
 );
 
 const AppContent = () => {
@@ -236,7 +236,6 @@ function App() {
   }, []);
 
   return (
-    <HealthCheckProvider>
       <ThemeProvider>
         <ContactFormProvider>
           <AuthProvider>
@@ -265,7 +264,6 @@ function App() {
           </AuthProvider>
         </ContactFormProvider>
       </ThemeProvider>
-    </HealthCheckProvider>
   );
 }
 
