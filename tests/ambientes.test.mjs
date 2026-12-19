@@ -30,3 +30,11 @@ test('tarjetas y pares salen de la misma fuente, sin fotos de archivo ni datos i
     assert.doesNotMatch(readFileSync(`src/data/${f}`, 'utf8'), /unsplash/i, f);
   }
 });
+
+test('ninguna carpeta de public/ pisa una ruta de la aplicación', async () => {
+  const { readdirSync, statSync } = await import('node:fs');
+  const app = readFileSync('src/App.jsx', 'utf8');
+  const routes = new Set([...app.matchAll(/path="\/([a-z0-9-]+)/gi)].map((m) => m[1].toLowerCase()));
+  const dirs = readdirSync('public').filter((d) => statSync(`public/${d}`).isDirectory());
+  for (const d of dirs) assert.ok(!routes.has(d.toLowerCase()), `public/${d} choca con la ruta /${d}`);
+});
