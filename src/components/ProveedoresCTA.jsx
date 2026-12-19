@@ -22,26 +22,26 @@ const ProveedoresCTA = () => {
           </div>
           
           <h2 className="text-3xl md:text-5xl font-bold text-white mb-6 tracking-tight">
-            ¿Tu empresa quiere llegar a miles de hogares?
+            ¿Tenés un negocio de materiales o servicios para la obra?
           </h2>
           
           <p className="text-gray-400 text-lg md:text-xl max-w-3xl mb-10 leading-relaxed">
-            Únete a nuestra red de proveedores y aliados estratégicos. Publica tus productos, ofrece promociones exclusivas y conecta directamente con clientes que están realizando reformas y construcciones.
+            Sumate a la red de proveedores de INMEJORA. Publicá tus productos y promociones y llegá a clientes que están planeando una reforma.
           </p>
           
           <div className="grid grid-cols-1 md:grid-cols-2 gap-6 w-full max-w-2xl mb-10 text-left">
             <div className="bg-[#1a1a1a] p-5 rounded-xl border border-gray-800 flex items-start space-x-4">
               <TrendingUp className="text-[#10B981] w-6 h-6 flex-shrink-0 mt-1" />
               <div>
-                <h4 className="text-white font-semibold mb-1">Aumenta tus ventas</h4>
-                <p className="text-gray-500 text-sm">Posiciona tus materiales y servicios justo en el momento de la decisión de compra.</p>
+                <h4 className="text-white font-semibold mb-1">Más oportunidades de venta</h4>
+                <p className="text-gray-500 text-sm">Mostrá tus materiales y servicios cuando el cliente está decidiendo la compra.</p>
               </div>
             </div>
             <div className="bg-[#1a1a1a] p-5 rounded-xl border border-gray-800 flex items-start space-x-4">
               <Users className="text-[#3B82F6] w-6 h-6 flex-shrink-0 mt-1" />
               <div>
                 <h4 className="text-white font-semibold mb-1">Visibilidad directa</h4>
-                <p className="text-gray-500 text-sm">Destaca tu marca en presupuestos generados y galerías de inspiración de usuarios.</p>
+                <p className="text-gray-500 text-sm">Tu marca y tus productos dentro de la plataforma de INMEJORA.</p>
               </div>
             </div>
           </div>
@@ -54,7 +54,7 @@ const ProveedoresCTA = () => {
           </Link>
           
           <p className="text-gray-500 text-sm mt-6">
-            El registro es rápido y te da acceso inmediato a nuestro panel de proveedores.
+            El registro es gratuito.
           </p>
         </motion.div>
       </div>

@@ -40,10 +40,10 @@ const ProyectosDestacados = () => {
               IDEAS DE REFORMA
             </span>
             <h2 className="text-3xl md:text-5xl font-bold text-white mb-4">
-              Proyectos Destacados
+              Inspiración para cada ambiente
             </h2>
             <p className="text-gray-400 max-w-2xl mx-auto text-lg">
-              Ideas de reforma por ambiente, pensadas para casas como la tuya. Son visualizaciones generadas con IA: tocá cada una para ver el detalle.
+              Pensadas para casas como la tuya. Son visualizaciones generadas con IA, no obras terminadas: tocá cada una para ver el detalle.
             </p>
           </div>
         </ScrollAnimationWrapper>

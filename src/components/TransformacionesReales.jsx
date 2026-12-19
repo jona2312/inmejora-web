@@ -1,10 +1,11 @@
 import React, { useState, useRef, useEffect } from 'react';
 import { motion } from 'framer-motion';
 import { useNavigate } from 'react-router-dom';
-import { Sparkles, FileText, ChevronLeft, ChevronRight } from 'lucide-react';
+import { Camera, FileText, ChevronLeft, ChevronRight } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { transformacionesData } from '@/data/TransformacionesRealesData';
 import { IA_LABEL } from '@/data/ambientes';
+import { whatsappLinkProps } from '@/config/contact';
 
 const BeforeAfterCard = ({ transformation }) => {
   const [sliderPosition, setSliderPosition] = useState(50);
@@ -107,6 +108,7 @@ const BeforeAfterCard = ({ transformation }) => {
 
 const TransformacionesReales = () => {
   const navigate = useNavigate();
+  const fotoLink = whatsappLinkProps('Hola INMEJORA, te mando una foto de mi espacio para ver cómo podría quedar.', { origin: 'home', point: 'Visualizá el cambio' });
 
   // Stats ocultas temporalmente hasta contar con cifras verificables
   // const stats = [ '1.100+ renders', '300+ clientes', '30s', '★ 4.9' ];
@@ -115,7 +117,7 @@ const TransformacionesReales = () => {
     {
       icon: '🤖',
       title: 'Renders con IA',
-      description: 'Visualizá tu reforma antes de empezar. Renders realistas generados en segundos.'
+      description: 'Te mostramos ideas visuales de tu reforma antes de empezar la obra.'
     },
     {
       icon: '📊',
@@ -125,7 +127,7 @@ const TransformacionesReales = () => {
     {
       icon: '💬',
       title: 'WhatsApp Directo',
-      description: 'Comunicate instantáneamente para coordinar visita y empezar tu proyecto.'
+      description: 'Escribinos al WhatsApp para coordinar la visita y empezar tu proyecto.'
     }
   ];
 
@@ -166,20 +168,22 @@ const TransformacionesReales = () => {
 
             <div className="flex flex-col sm:flex-row gap-4 justify-center">
               <Button
-                onClick={() => navigate('/portal/renders')}
+                asChild
                 className="bg-[#c9a84c] hover:bg-[#b59840] text-black font-bold py-6 px-8 rounded-xl text-lg shadow-[0_0_30px_rgba(201,168,76,0.5)] transition-all"
               >
-                <Sparkles className="w-5 h-5 mr-2" />
-                ✨ Crear mi render gratis
+                <a {...fotoLink}>
+                  <Camera className="w-5 h-5 mr-2" />
+                  Mandá una foto de tu espacio
+                </a>
               </Button>
 
               <Button
-                onClick={() => navigate('/cotizador')}
+                onClick={() => navigate('/presupuesto')}
                 variant="outline"
                 className="bg-transparent border-2 border-white text-white hover:bg-white/10 font-bold py-6 px-8 rounded-xl text-lg backdrop-blur-sm transition-all"
               >
                 <FileText className="w-5 h-5 mr-2" />
-                📊 Solo quiero el presupuesto
+                Solo quiero el presupuesto
               </Button>
             </div>
           </div>

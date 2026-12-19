@@ -2,34 +2,35 @@ import React, { useState } from 'react';
 import { Helmet } from 'react-helmet';
 import { motion, AnimatePresence } from 'framer-motion';
 import { ChevronDown, MessageCircle } from 'lucide-react';
-import CTAButton from '@/components/CTAButton';
+import { whatsappLinkProps } from '@/config/contact';
 import ScrollAnimationWrapper from '@/components/ScrollAnimationWrapper';
 
+// Solo afirmaciones que INMEJORA puede sostener hoy. El plazo es de respuesta, no de entrega.
 const faqs = [
   {
     id: 1,
-    question: "¿Cuánto tiempo tarda un render 3D?",
-    answer: "El tiempo de entrega depende de la complejidad del proyecto. Para renders simples (ej. una habitación interior), el tiempo estimado es de 3 a 5 días hábiles. Para proyectos más complejos o grandes escalas, puede tomar de 1 a 2 semanas."
+    question: "¿Cómo empiezo?",
+    answer: "Mandanos por WhatsApp fotos de tu espacio, medidas aproximadas si las tenés y qué te gustaría cambiar. Si preferís, también podés pedir el presupuesto desde la web."
   },
   {
     id: 2,
-    question: "¿Cuál es el costo de un render 3D?",
-    answer: "Cada proyecto es único, por lo que realizamos presupuestos personalizados. El costo varía según la cantidad de imágenes, el nivel de detalle requerido, si se necesitan modelos 3D a medida y si incluye animación o recorridos virtuales."
+    question: "¿Cuánto tardan en responder?",
+    answer: "Te respondemos en 24 a 72 h desde que tenemos los datos completos: fotos, medidas aproximadas y qué querés cambiar. Es el plazo de respuesta, no el de entrega de imágenes ni del presupuesto final."
   },
   {
     id: 3,
-    question: "¿Puedo hacer cambios después de ver el primer render?",
-    answer: "Sí, por supuesto. Todos nuestros presupuestos incluyen una ronda de revisiones y ajustes menores (cambio de texturas, colores, iluminación) sobre las imágenes preliminares en baja resolución, antes de renderizar la versión final en alta calidad."
+    question: "¿Las imágenes con IA son el diseño final?",
+    answer: "No. Son visualizaciones para que imagines el resultado y puedas decidir. El diseño y los materiales se ajustan con vos antes de empezar la obra."
   },
   {
     id: 4,
-    question: "¿Qué formatos de archivo entrego?",
-    answer: "Entregamos las imágenes fijas en formato JPG o PNG en alta resolución (4K), ideales para impresión o uso en plataformas digitales. Si contratas un recorrido virtual, lo entregamos en formato MP4 en Full HD o 4K."
+    question: "¿Cómo se arma el presupuesto?",
+    answer: "Es a medida: depende de la superficie, los materiales, el estado del espacio y el alcance del trabajo. Si querés avanzar, coordinamos una visita para ver el espacio y preparar el presupuesto final."
   },
   {
     id: 5,
-    question: "¿Necesito proporcionar planos específicos?",
-    answer: "Para lograr la máxima precisión, te pedimos que nos proporciones planos arquitectónicos (plantas, cortes, fachadas) preferentemente en formato DWG (AutoCAD) o PDF. También son muy útiles las referencias visuales de estilo y materiales que deseas."
+    question: "¿En qué zona trabajan?",
+    answer: "En Zona Sur del Gran Buenos Aires. Si estás en otra zona, escribinos y te decimos si podemos llegar."
   }
 ];
 
@@ -74,50 +75,13 @@ const FAQSection = () => {
   const [openIndex, setOpenIndex] = useState(0);
 
   const faqSchema = {
-  "@context": "https://schema.org",
-  "@type": "FAQPage",
-  "mainEntity": [
-    {
+    "@context": "https://schema.org",
+    "@type": "FAQPage",
+    "mainEntity": faqs.map((faq) => ({
       "@type": "Question",
-      "name": "¿Cuánto tiempo tarda un render 3D?",
-      "acceptedAnswer": {
-        "@type": "Answer",
-        "text": "El tiempo de entrega depende de la complejidad del proyecto. Para renders simples (ej. una habitación interior), el tiempo estimado es de 3 a 5 días hábiles. Para proyectos más complejos o grandes escalas, puede tomar de 1 a 2 semanas."
-      }
-    },
-    {
-      "@type": "Question",
-      "name": "¿Cuál es el costo de un render 3D?",
-      "acceptedAnswer": {
-        "@type": "Answer",
-        "text": "Cada proyecto es único, por lo que realizamos presupuestos personalizados. El costo varía según la cantidad de imágenes, el nivel de detalle requerido, si se necesitan modelos 3D a medida y si incluye animación o recorridos virtuales."
-      }
-    },
-    {
-      "@type": "Question",
-      "name": "¿Puedo hacer cambios después de ver el primer render?",
-      "acceptedAnswer": {
-        "@type": "Answer",
-        "text": "Sí, por supuesto. Todos nuestros presupuestos incluyen una ronda de revisiones y ajustes menores (cambio de texturas, colores, iluminación) sobre las imágenes preliminares en baja resolución, antes de renderizar la versión final en alta calidad."
-      }
-    },
-    {
-      "@type": "Question",
-      "name": "¿Qué formatos de archivo entrego?",
-      "acceptedAnswer": {
-        "@type": "Answer",
-        "text": "Entregamos las imágenes fijas en formato JPG o PNG en alta resolución (4K), ideales para impresión o uso en plataformas digitales. Si contratas un recorrido virtual, lo entregamos en formato MP4 en Full HD o 4K."
-      }
-    },
-    {
-      "@type": "Question",
-      "name": "¿Necesito proporcionar planos específicos?",
-      "acceptedAnswer": {
-        "@type": "Answer",
-        "text": "Para lograr la máxima precisión, te pedimos que nos proporciones planos arquitectónicos (plantas, cortes, fachadas) preferentemente en formato DWG (AutoCAD) o PDF. También son muy útiles las referencias visuales de estilo y materiales que deseas."
-      }
-    }
-  ]
+      "name": faq.question,
+      "acceptedAnswer": { "@type": "Answer", "text": faq.answer }
+    }))
   };
 
   const handleToggle = (index) => {
@@ -142,7 +106,7 @@ const FAQSection = () => {
                 Resolvemos tus <span className="text-transparent bg-clip-text bg-gradient-to-r from-[hsl(var(--accent-cta))] to-[#d4af37]">dudas</span>
               </h2>
               <p className="text-gray-400 text-lg">
-                Encuentra las respuestas a las consultas más comunes sobre nuestros servicios de renderizado 3D y visualización arquitectónica.
+                Lo que más nos preguntan antes de empezar una reforma.
               </p>
             </div>
           </ScrollAnimationWrapper>
@@ -163,16 +127,16 @@ const FAQSection = () => {
           <ScrollAnimationWrapper delay={0.4}>
             <div className="mt-16 text-center bg-[#141414] p-8 md:p-12 rounded-2xl border border-gray-800/60 shadow-xl">
               <MessageCircle className="w-12 h-12 text-[hsl(var(--accent-cta))] mx-auto mb-4" />
-              <h3 className="text-2xl font-bold text-white mb-2">¿Aún tienes dudas?</h3>
+              <h3 className="text-2xl font-bold text-white mb-2">¿Te quedó alguna duda?</h3>
               <p className="text-gray-400 mb-8 max-w-lg mx-auto">
-                Nuestro equipo de expertos está listo para asesorarte en tu próximo proyecto. Escríbenos y te responderemos a la brevedad.
+                Escribinos por WhatsApp con fotos de tu espacio y lo vemos juntos.
               </p>
-              <CTAButton 
-                text="Contactanos ahora" 
-                href="/contacto" 
-                size="lg"
-                variant="primary"
-              />
+              <a
+                {...whatsappLinkProps('Hola INMEJORA, tengo una consulta sobre mi reforma.', { origin: 'home', point: 'FAQ' })}
+                className="inline-flex items-center justify-center gap-2 rounded-full bg-[hsl(var(--accent-cta))] px-10 py-4 text-lg font-bold text-white transition-all duration-300 hover:bg-[hsl(24_100%_45%)]"
+              >
+                Escribinos por WhatsApp
+              </a>
             </div>
           </ScrollAnimationWrapper>
         </div>

@@ -39,7 +39,7 @@ const WhyInmejora = () => {
     },
     {
       feature: "Cotización integrada",
-      inmejora: "Sí, precios reales del mercado argentino",
+      inmejora: "Sí, presupuesto a medida para tu obra",
       generic: "No ofrece cotizaciones"
     },
     {
