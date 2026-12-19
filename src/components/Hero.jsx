@@ -3,6 +3,7 @@ import { motion } from 'framer-motion';
 import { ArrowDown, ArrowRight } from 'lucide-react';
 import HeroBeforeAfter from './HeroBeforeAfter';
 import CTAButton from '@/components/CTAButton';
+import { RESPONSE_TIME } from '@/config/copy';
 
 const Hero = () => {
   const scrollToContent = () => {
@@ -40,8 +41,11 @@ const Hero = () => {
             </span>
           </div>
           <h1 className="text-white text-lg md:text-2xl font-medium max-w-2xl mx-auto drop-shadow-lg leading-snug">
-            Diseñamos y reformamos tu espacio.<br className="hidden md:block"/> Miralo terminado antes de empezar.
+            Imaginá tu reforma antes de hacerla.
           </h1>
+          <p className="text-white text-sm md:text-base font-medium max-w-xl mx-auto mt-3 drop-shadow-[0_2px_6px_rgba(0,0,0,0.95)]">
+            {RESPONSE_TIME}.
+          </p>
         </motion.div>
 
         <motion.div
@@ -51,18 +55,11 @@ const Hero = () => {
           className="flex flex-col sm:flex-row items-center gap-4 mt-4 w-full sm:w-auto px-4 sm:px-0"
         >
           <CTAButton 
-            text="Probá gratis" 
-            href="/registro" 
+            text="Cotizar mi reforma" 
+            href="/presupuesto" 
             size="lg" 
             icon={ArrowRight} 
             className="w-full sm:w-auto" 
-          />
-          <CTAButton 
-            text="Cotizar mi reforma" 
-            href="/presupuesto" 
-            variant="secondary" 
-            size="lg" 
-            className="w-full sm:w-auto text-white border-white/50 hover:bg-white/10 hover:border-white bg-black/30 backdrop-blur-sm" 
           />
         </motion.div>
       </div>

@@ -17,7 +17,7 @@ const RegistrationSection = () => {
     email: '',
     whatsapp: '',
     city: '',
-    newsletter_opt_in: true
+    newsletter_opt_in: false
   });
 
 
@@ -77,7 +77,7 @@ const RegistrationSection = () => {
         email: '',
         whatsapp: '',
         city: '',
-        newsletter_opt_in: true
+        newsletter_opt_in: false
       });
     } else {
       toast({
